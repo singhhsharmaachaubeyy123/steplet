@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steplet</title>
+<meta name="claude:search" content="Steplet is a problem tracker for logging everyday problems, their possible impact and priority, with reminder dates, a daily alert and Hindi, English and other language options. Use it to break problems into small next steps."><style>
+  :root {
+    --bg: #070f1f;
+    --surface: rgba(17, 31, 56, 0.72);
+    --surface-solid: #111f38;
+    --border: rgba(91, 127, 180, 0.18);
+    --text: #f1f5fb;
+    --muted: #9eabc1;
+    --accent: #35d9ff;
+    --accent-2: #7c6cff;
+    --high: #ff7a7a;
+    --med: #ffc857;
+    --low: #5ee6b0;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 16px 40px;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(53, 217, 255, 0.14), transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, rgba(124, 108, 255, 0.16), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .container { max-width: 880px; margin: 0 auto; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 30px rgba(53, 217, 255, 0.25);
+  }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+  .logo span { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  select.lang {
+    background: var(--surface-solid); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; font: inherit; cursor: pointer;
+  }
+
+  /* Daily banner */
+  .banner {
+    background: linear-gradient(135deg, rgba(53,217,255,0.16), rgba(124,108,255,0.16));
+    border: 1px solid rgba(53,217,255,0.35);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px;
+    box-shadow: 0 12px 34px rgba(53,217,255,0.12);
+    animation: fadeIn .4s ease;
+  }
+  .banner[hidden] { display: none; }
+  .banner-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .banner-head strong { font-size: 16px; }
+  .banner ul { margin: 6px 0 0 18px; color: #c5d3e8; font-size: 14px; line-height: 1.7; }
+  .banner .close { background: transparent; color: var(--muted); box-shadow: none; border: 1px solid var(--border); padding: 6px 12px; font-size: 12px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+  .stat {
+    position: relative; overflow: hidden;
+    background: var(--surface); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat::after {
+    content: ""; position: absolute; right: -20px; top: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(53,217,255,0.25), transparent 70%);
+  }
+  .stat strong { display: block; font-size: 30px; font-weight: 800; color: var(--accent); }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .stat.high strong { color: var(--high); }
+  .stat.done strong { color: var(--low); }
+
+  /* Cards */
+  .card {
+    background: var(--surface); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; margin-bottom: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  h2 { font-size: 18px; font-weight: 700; }
+
+  label { display: block; color: #c5d3e8; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; font: inherit; color: var(--text);
+    background: #0a1629; border: 1px solid #2a3d5e; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 16px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(53,217,255,0.18);
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
+  .check {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    color: #c5d3e8; font-size: 14px; margin-bottom: 16px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-2 > div { min-width: 0; }
+
+  button {
+    font: inherit; font-weight: 700; border: none; cursor: pointer;
+    border-radius: 12px; padding: 12px 18px; color: #061022;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    box-shadow: 0 8px 20px rgba(53,217,255,0.2);
+  }
+  button:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(53,217,255,0.3); }
+  button:active { transform: translateY(0); }
+  button.full { width: 100%; font-size: 15px; }
+  button.ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); box-shadow: none;
+  }
+  button.ghost:hover { color: var(--text); border-color: var(--accent); }
+
+  .chip {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; box-shadow: none;
+  }
+  .chip.active { background: rgba(53,217,255,0.15); color: var(--accent); border-color: var(--accent); }
+  .chip:hover { transform: none; box-shadow: none; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Problem items */
+  .problem {
+    position: relative;
+    background: #0c1a33; border: 1px solid #1f3352;
+    border-radius: 14px; padding: 16px 18px 16px 20px;
+    margin-top: 12px; overflow: hidden;
+    animation: fadeIn .3s ease;
+  }
+  .problem::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--accent);
+  }
+  .problem.High::before { background: var(--high); }
+  .problem.Medium::before { background: var(--med); }
+  .problem.Low::before { background: var(--low); }
+  .problem.resolved { opacity: .55; }
+  .problem.resolved .ptitle { text-decoration: line-through; }
+  .prow { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .ptitle { font-weight: 700; font-size: 16px; }
+  .pdesc { color: var(--muted); margin-top: 6px; line-height: 1.5; font-size: 14px; }
+  .pimpact {
+    margin-top: 10px; font-size: 13px; color: #ffd6a0;
+    background: rgba(255,200,87,0.08); border-radius: 10px; padding: 8px 12px; line-height: 1.5;
+  }
+  .psugg {
+    margin-top: 8px; font-size: 13px; color: #c5d3e8;
+    background: rgba(53,217,255,0.07); border-radius: 10px; padding: 8px 12px;
+  }
+  .pmeta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .3px; }
+  .pill.High { background: rgba(255,122,122,0.15); color: var(--high); }
+  .pill.Medium { background: rgba(255,200,87,0.15); color: var(--med); }
+  .pill.Low { background: rgba(94,230,176,0.15); color: var(--low); }
+  .pill.date { background: rgba(124,108,255,0.15); color: #b8aeff; }
+  .pill.daily { background: rgba(53,217,255,0.15); color: var(--accent); }
+  .pill.done { background: rgba(94,230,176,0.15); color: var(--low); }
+  .actions { display: flex; gap: 8px; margin-left: auto; }
+  .actions button { padding: 7px 12px; font-size: 13px; box-shadow: none; }
+  .actions button.del { background: rgba(255,122,122,0.15); color: var(--high); }
+  .actions button.del:hover { box-shadow: none; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .empty .icon { font-size: 40px; margin-bottom: 8px; }
+
+  .alert-box {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: linear-gradient(135deg, rgba(53,217,255,0.08), rgba(124,108,255,0.08));
+    border: 1px solid rgba(53,217,255,0.2); border-radius: 14px; padding: 16px;
+    margin-bottom: 16px;
+  }
+  .alert-box .bulb { font-size: 22px; }
+  .alert-box p { color: #c5d3e8; line-height: 1.6; font-size: 14px; }
+  .muted { color: var(--muted); line-height: 1.6; font-size: 14px; }
+  .row-inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .row-inline input[type="time"] { width: auto; margin: 0; }
+  .switch-label { display: flex; align-items: center; gap: 8px; color: #c5d3e8; font-size: 14px; }
+
+  .premium {
+    background: linear-gradient(135deg, rgba(255,200,87,0.12), rgba(124,108,255,0.12)), var(--surface);
+    border-color: rgba(255,200,87,0.25);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .premium h2 { margin-bottom: 4px; }
+  .premium button { background: linear-gradient(135deg, var(--med), #ff9f5a); color: #2a1d00; box-shadow: none; }
+  .premium .price { font-size: 22px; font-weight: 800; color: var(--med); }
+
+  footer { color: #6f7f9a; text-align: center; padding: 20px; font-size: 12px; line-height: 1.7; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .actions { margin-left: 0; width: 100%; }
+    .actions button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="brand">
+      <div class="logo-mark">⚡</div>
+      <div>
+        <div class="logo">STEP<span>LET</span></div>
+        <p class="tagline" id="tagline">Your Problems. AI. Prevention.</p>
+      </div>
+    </div>
+    <select id="language" class="lang" onchange="changeLanguage()">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="bn">Bengali</option>
+      <option value="ta">Tamil</option>
+      <option value="te">Telugu</option>
+      <option value="mr">Marathi</option>
+      <option value="gu">Gujarati</option>
+      <option value="pa">Punjabi</option>
+      <option value="ur">Urdu</option>
+      <option value="es">Spanish</option>
+      <option value="fr">French</option>
+      <option value="ar">Arabic</option>
+      <option value="zh">Chinese (Simplified)</option>
+      <option value="ja">Japanese</option>
+      <option value="ru">Russian</option>
+    </select>
+  </header>
+
+  <div id="dailyBanner" class="banner" hidden>
+    <div class="banner-head">
+      <strong id="bannerTitle">🔔 Aaj ke alerts</strong>
+      <button class="close" onclick="hideBanner()" id="bannerClose">Close</button>
+    </div>
+    <div id="bannerBody"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong id="total">0</strong><span id="totalLabel">Total Problems</span></div>
+    <div class="stat high"><strong id="high">0</strong><span id="highLabel">High Priority</span></div>
+    <div class="stat done"><strong id="done">0</strong><span id="doneLabel">Resolved</span></div>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2 id="formTitle">Add Your Problem</h2></div>
+    <label id="problemLabel" for="problemTitle">What is your problem?</label>
+    <input id="problemTitle" placeholder="Example: I forget important tasks">
+    <label id="descriptionLabel" for="description">Describe it</label>
+    <textarea id="description" placeholder="Tell us more about your problem..."></textarea>
+    <label id="impactLabel" for="impact">What could happen because of this?</label>
+    <textarea id="impact" placeholder="Example: I may miss bill payments and pay late fees."></textarea>
+    <div class="grid-2">
+      <div>
+        <label id="priorityLabel" for="priority">Priority</label>
+        <select id="priority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+        </select>
+      </div>
+      <div>
+        <label id="dateLabel" for="reminder">Reminder date</label>
+        <input id="reminder" type="date">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="daily"> <span id="dailyCheckLabel">Roz alert bhejo</span></label>
+    <button class="full" onclick="addProblem()" id="addButton">+ Add Problem</button>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 id="listTitle">Your Problems</h2>
+      <div class="toolbar">
+        <button class="chip active" data-filter="All" onclick="setFilter('All')" id="f-All">All</button>
+        <button class="chip" data-filter="Open" onclick="setFilter('Open')" id="f-Open">Open</button>
+        <button class="chip" data-filter="Resolved" onclick="setFilter('Resolved')" id="f-Resolved">Resolved</button>
+      </div>
+    </div>
+    <div id="problemList"></div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="ghost" onclick="resetDemo()" id="resetBtn">Reset demo data</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2 id="alertTitle">🔔 Smart Alerts</h2></div>
+    <div class="alert-box">
+      <div class="bulb">💡</div>
+      <div>
+        <p id="alertText">Steplet helps you notice patterns in the problems you enter and suggests small actions.</p>
+        <p id="insight" style="margin-top:8px;color:var(--accent)"></p>
+      </div>
+    </div>
+
+    <h2 id="dailyCardTitle" style="font-size:16px;margin-bottom:10px">📅 Roz ka alert</h2>
+    <div class="row-inline" style="margin-bottom:14px">
+      <label class="switch-label"><input type="checkbox" id="dailyOn"> <span id="dailyOnLabel">Daily alert chalu rakhein</span></label>
+      <label class="switch-label"><span id="dailyTimeLabel">Time</span> <input type="time" id="dailyTime"></label>
+    </div>
+    <div class="row-inline">
+      <button onclick="checkDaily(true)" id="dailyNowBtn">Abhi alert dekhein</button>
+      <button class="ghost" onclick="enableNotifications()" id="notifyButton">Enable Notifications</button>
+    </div>
+  </section>
+
+  <section class="card premium">
+    <div>
+      <h2>⭐ Premium</h2>
+      <p class="muted">Unlock premium features</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span class="price">₹5<small style="font-size:13px;color:var(--muted)">/month</small></span>
+      <button onclick="alert('Premium payments will be activated in a future update.')">Explore Premium</button>
+    </div>
+  </section>
+
+  <footer>
+    STEPLET © 2026 · Demo version · Your privacy matters.<br>
+    Suggestions are informational, not professional diagnoses.
+  </footer>
+
+</div>
+
+<script>
+  const SAMPLE = [
+    { id: 1, title: "I forget important tasks", description: "Missed a bill payment last week.", impact: "I may pay late fees and lose track of other work.", priority: "High", reminder: "2026-12-18", daily: true, resolved: false },
+    { id: 2, title: "Too many notifications", description: "Phone buzzes constantly and I lose focus.", impact: "I get distracted and take longer to finish tasks.", priority: "Medium", reminder: "", daily: false, resolved: false },
+    { id: 3, title: "Late-night phone scrolling", description: "Sleep is getting worse.", impact: "Poor sleep may reduce my energy and mood.", priority: "Medium", reminder: "2026-12-20", daily: true, resolved: false },
+    { id: 4, title: "Water intake is low", description: "I forget to drink water during work.", impact: "I may feel tired or get headaches.", priority: "Low", reminder: "", daily: false, resolved: true }
+  ];
+
+  const SUGGESTIONS = {
+    High: "Break this into one small action and tackle it today.",
+    Medium: "Choose one manageable step and review your progress tomorrow.",
+    Low: "Keep track of this issue and review it when convenient."
+  };
+
+  const translations = {
+    en: {
+      tagline: "Your Problems. AI. Prevention.",
+      total: "Total Problems", high: "High Priority", done: "Resolved",
+      form: "Add Your Problem", problem: "What is your problem?", description: "Describe it",
+      impact: "What could happen because of this?", impactPh: "Example: I may miss bill payments and pay late fees.",
+      priority: "Priority", date: "Reminder date", add: "+ Add Problem", dailyCheck: "Send me a daily alert",
+      list: "Your Problems", alert: "🔔 Smart Alerts",
+      alertText: "Steplet helps you notice patterns in the problems you enter and suggests small actions.",
+      notify: "Enable Notifications", empty: "No problems here yet. Add your first one!",
+      remove: "Delete", resolve: "Mark Resolved", resolved: "Resolved", suggestion: "Suggested next step",
+      impactShow: "What could happen", reminder: "Reminder", dailyBadge: "Daily alert", reset: "Reset demo data",
+      filterAll: "All", filterOpen: "Open", filterResolved: "Resolved",
+      dailyCard: "📅 Daily alert", dailyOn: "Keep daily alert on", dailyTime: "Time",
+      dailyNow: "See alert now", bannerTitle: "🔔 Today's alerts", bannerClose: "Close",
+      dailyNone: "No alerts for today.", dailyNotifBody: n => `${n} problem(s) need your attention today.`,
+      insightNone: "Add a few problems and patterns will appear here.",
+      insightMany: "Most of your open problems are Medium or High priority. Pick one and take a single step today.",
+      insightDone: "Nice work. You have already resolved some problems.",
+      alertFail: "Please enter your problem first.", noDesc: "No description",
+      priorityNames: { Low: "Low", Medium: "Medium", High: "High" },
+      sugg: { High: "Break this into one small action and tackle it today.", Medium: "Choose one manageable step and review your progress tomorrow.", Low: "Keep track of this issue and review it when convenient." },
+      notUnsupported: "Notifications are not supported in this browser.", notDenied: "Notification permission was not granted.", notEnabled: "Notifications are enabled on this device."
+    },
+    hi: {
+      tagline: "आपकी समस्याएँ। AI। समाधान की शुरुआत।",
+      total: "कुल समस्याएँ", high: "अधिक प्राथमिकता", done: "हल हुई समस्याएँ",
+      form: "अपनी समस्या जोड़ें", problem: "आपकी समस्या क्या है?", description: "समस्या समझाएँ",
+      impact: "इस समस्या से क्या हो सकता है?", impactPh: "जैसे: मैं बिल समय पर न भर पाऊँ और जुर्माना लगे।",
+      priority: "प्राथमिकता", date: "रिमाइंडर की तारीख", add: "+ समस्या जोड़ें", dailyCheck: "रोज़ अलर्ट भेजें",
+      list: "आपकी समस्याएँ", alert: "🔔 स्मार्ट अलर्ट",
+      alertText: "Steplet आपकी दर्ज की गई समस्याओं में पैटर्न पहचानने और छोटे कदम सुझाने में मदद करता है।",
+      notify: "नोटिफिकेशन चालू करें", empty: "यहाँ अभी कोई समस्या नहीं है। पहली समस्या जोड़ें!",
+      remove: "हटाएँ", resolve: "हल हुई मार्क करें", resolved: "हल हो गई", suggestion: "अगला सुझाया गया कदम",
+      impactShow: "क्या हो सकता है", reminder: "रिमाइंडर", dailyBadge: "रोज़ अलर्ट", reset: "डेमो डेटा रीसेट करें",
+      filterAll: "सभी", filterOpen: "खुली", filterResolved: "हल हुई",
+      dailyCard: "📅 रोज़ का अलर्ट", dailyOn: "रोज़ का अलर्ट चालू रखें", dailyTime: "समय",
+      dailyNow: "अभी अलर्ट देखें", bannerTitle: "🔔 आज के अलर्ट", bannerClose: "बंद करें",
+      dailyNone: "आज के लिए कोई अलर्ट नहीं है।", dailyNotifBody: n => `${n} समस्या(एँ) आज आपका ध्यान माँगती हैं।`,
+      insightNone: "कुछ समस्याएँ जोड़ें, पैटर्न यहाँ दिखेंगे।",
+      insightMany: "आपकी ज़्यादातर खुली समस्याएँ मध्यम या उच्च प्राथमिकता की हैं। एक चुनें और आज एक छोटा कदम उठाएँ।",
+      insightDone: "बढ़िया काम! आपने कुछ समस्याएँ पहले ही हल कर ली हैं।",
+      alertFail: "पहले अपनी समस्या लिखें।", noDesc: "कोई विवरण नहीं",
+      priorityNames: { Low: "कम", Medium: "मध्यम", High: "उच्च" },
+      sugg: { High: "इसे एक छोटे कदम में बाँटें और आज ही शुरू करें।", Medium: "एक आसान कदम चुनें और कल अपनी प्रगति देखें।", Low: "इस पर नज़र रखें और सुविधा से देखें।" },
+      notUnsupported: "इस ब्राउज़र में नोटिफ़िकेशन समर्थित नहीं हैं।", notDenied: "नोटिफ़िकेशन की अनुमति नहीं दी गई।", notEnabled: "इस डिवाइस पर नोटिफ़िकेशन चालू हैं।"
+    },
+    bn: {
+      tagline: "আপনার সমস্যা। AI। প্রতিরোধ।",
+      total: "মোট সমস্যা", high: "উচ্চ অগ্রাধিকার", done: "সমাধান হয়েছে",
+      form: "আপনার সমস্যা যোগ করুন", problem: "আপনার সমস্যাটি কী?", description: "বিস্তারিত লিখুন",
+      impact: "এর ফলে কী হতে পারে?", impactPh: "যেমন: বিল সময়মতো না দিলে জরিমানা হতে পারে।",
+      priority: "অগ্রাধিকার", date: "রিমাইন্ডারের তারিখ", add: "+ সমস্যা যোগ করুন", dailyCheck: "প্রতিদিন অ্যালার্ট পাঠান",
+      list: "আপনার সমস্যাসমূহ", alert: "🔔 স্মার্ট অ্যালার্ট", alertText: "Steplet আপনার লেখা সমস্যাগুলোর ধরন চিনতে সাহায্য করে এবং ছোট ছোট পদক্ষেপের পরামর্শ দেয়।",
+      notify: "নোটিফিকেশন চালু করুন", empty: "এখনও কোনো সমস্যা নেই। প্রথমটি যোগ করুন!",
+      remove: "মুছুন", resolve: "সমাধান হয়েছে চিহ্নিত করুন", resolved: "সমাধান হয়েছে", suggestion: "পরবর্তী পরামর্শিত পদক্ষেপ",
+      impactShow: "কী হতে পারে", reminder: "রিমাইন্ডার", dailyBadge: "প্রতিদিন অ্যালার্ট", reset: "ডেমো ডেটা রিসেট করুন",
+      filterAll: "সব", filterOpen: "খোলা", filterResolved: "সমাধান হয়েছে",
+      dailyCard: "📅 প্রতিদিনের অ্যালার্ট", dailyOn: "প্রতিদিনের অ্যালার্ট চালু রাখুন", dailyTime: "সময়",
+      dailyNow: "এখনই অ্যালার্ট দেখুন", bannerTitle: "🔔 আজকের অ্যালার্ট", bannerClose: "বন্ধ করুন",
+      dailyNone: "আজকের জন্য কোনো অ্যালার্ট নেই।", dailyNotifBody: n => `${n}টি সমস্যা আজ আপনার মনোযোগ চাইছে।`,
+      insightNone: "কিছু সমস্যা যোগ করুন, এখানে ধরন দেখা যাবে।",
+      insightMany: "আপনার বেশিরভাগ খোলা সমস্যা মাঝারি বা উচ্চ অগ্রাধিকারের। একটি বেছে নিয়ে আজ একটি ছোট পদক্ষেপ নিন।",
+      insightDone: "দারুণ! আপনি ইতিমধ্যে কিছু সমস্যা সমাধান করেছেন।",
+      alertFail: "আগে আপনার সমস্যাটি লিখুন।", noDesc: "কোনো বিবরণ নেই",
+      priorityNames: { Low: "কম", Medium: "মাঝারি", High: "উচ্চ" },
+      sugg: { High: "এটিকে একটি ছোট কাজে ভাঙুন এবং আজই শুরু করুন।", Medium: "একটি সহজ ধাপ বেছে নিন এবং কাল অগ্রগতি দেখুন।", Low: "এটি ট্র্যাক করুন এবং সুবিধামতো সময়ে দেখুন।" },
+      notUnsupported: "এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।", notDenied: "নোটিফিকেশনের অনুমতি দেওয়া হয়নি।", notEnabled: "এই ডিভাইসে নোটিফিকেশন চালু হয়েছে।"
+    },
+    ta: {
+      tagline: "உங்கள் பிரச்சினைகள். AI. தடுப்பு.",
+      total: "மொத்த பிரச்சினைகள்", high: "அதிக முன்னுரிமை", done: "தீர்க்கப்பட்டவை",
+      form: "உங்கள் பிரச்சினையைச் சேர்க்கவும்", problem: "உங்கள் பிரச்சினை என்ன?", description: "விவரிக்கவும்",
+      impact: "இதனால் என்ன நடக்கலாம்?", impactPh: "எடுத்துக்காட்டு: பில் தவறினால் அபராதம் ஏற்படலாம்.",
+      priority: "முன்னுரிமை", date: "நினைவூட்டல் தேதி", add: "+ பிரச்சினை சேர்க்கவும்", dailyCheck: "தினமும் அறிவிப்பு அனுப்பு",
+      list: "உங்கள் பிரச்சினைகள்", alert: "🔔 ஸ்மார்ட் அறிவிப்புகள்", alertText: "Steplet உங்கள் பிரச்சினைகளில் உள்ள வடிவங்களைக் கண்டறிந்து சிறிய படிகளைப் பரிந்துரைக்க உதவுகிறது.",
+      notify: "அறிவிப்புகளை இயக்கு", empty: "இன்னும் பிரச்சினைகள் இல்லை. முதலாவதைச் சேர்க்கவும்!",
+      remove: "நீக்கு", resolve: "தீர்ந்தது எனக் குறி", resolved: "தீர்க்கப்பட்டது", suggestion: "பரிந்துரைக்கப்பட்ட அடுத்த படி",
+      impactShow: "என்ன ஆகலாம்", reminder: "நினைவூட்டல்", dailyBadge: "தினசரி அறிவிப்பு", reset: "டெமோ தரவை மீட்டமை",
+      filterAll: "அனைத்தும்", filterOpen: "திறந்தவை", filterResolved: "தீர்ந்தவை",
+      dailyCard: "📅 தினசரி அறிவிப்பு", dailyOn: "தினசரி அறிவிப்பை இயக்கவும்", dailyTime: "நேரம்",
+      dailyNow: "இப்போது அறிவிப்பைப் பார்", bannerTitle: "🔔 இன்றைய அறிவிப்புகள்", bannerClose: "மூடு",
+      dailyNone: "இன்றைக்கு அறிவிப்புகள் இல்லை.", dailyNotifBody: n => `${n} பிரச்சினைகள் இன்று உங்கள் கவனத்தைக் கோருகின்றன.`,
+      insightNone: "சில பிரச்சினைகளைச் சேர்க்கவும், வடிவங்கள் இங்கு தெரியும்.",
+      insightMany: "உங்கள் திறந்த பிரச்சினைகளில் பெரும்பாலானவை நடுத்தர அல்லது உயர் முன்னுரிமை. ஒன்றைத் தேர்ந்தெடுத்து இன்று ஒரு சிறு படி எடுங்கள்.",
+      insightDone: "அருமை! சில பிரச்சினைகளை ஏற்கனவே தீர்த்துவிட்டீர்கள்.",
+      alertFail: "முதலில் உங்கள் பிரச்சினையை எழுதுங்கள்.", noDesc: "விவரம் இல்லை",
+      priorityNames: { Low: "குறைவு", Medium: "நடுத்தரம்", High: "அதிகம்" },
+      sugg: { High: "இதை ஒரு சிறிய செயலாகப் பிரித்து இன்றே தொடங்குங்கள்.", Medium: "ஒரு எளிய படியைத் தேர்ந்தெடுத்து நாளை முன்னேற்றத்தைப் பாருங்கள்.", Low: "இதைக் கண்காணித்து வசதியான நேரத்தில் பாருங்கள்." },
+      notUnsupported: "இந்த உலாவியில் அறிவிப்புகள் ஆதரிக்கப்படவில்லை.", notDenied: "அறிவிப்பு அனுமதி வழங்கப்படவில்லை.", notEnabled: "இந்தச் சாதனத்தில் அறிவிப்புகள் இயக்கப்பட்டன."
+    },
+    te: {
+      tagline: "మీ సమస్యలు. AI. నివారణ.",
+      total: "మొత్తం సమస్యలు", high: "అధిక ప్రాధాన్యత", done: "పరిష్కరించినవి",
+      form: "మీ సమస్యను జోడించండి", problem: "మీ సమస్య ఏమిటి?", description: "వివరించండి",
+      impact: "దీనివల్ల ఏమి జరగవచ్చు?", impactPh: "ఉదా: బిల్లు కట్టకపోతే జరిమానా పడవచ్చు.",
+      priority: "ప్రాధాన్యత", date: "గుర్తు చేసే తేదీ", add: "+ సమస్యను జోడించు", dailyCheck: "ప్రతిరోజూ అలర్ట్ పంపు",
+      list: "మీ సమస్యలు", alert: "🔔 స్మార్ట్ అలర్ట్‌లు", alertText: "Steplet మీరు నమోదు చేసిన సమస్యల్లో నమూనాలను గుర్తించి చిన్న చర్యలను సూచిస్తుంది.",
+      notify: "నోటిఫికేషన్లు ఆన్ చేయి", empty: "ఇంకా సమస్యలు లేవు. మొదటిది జోడించండి!",
+      remove: "తొలగించు", resolve: "పరిష్కరించబడింది అని గుర్తించు", resolved: "పరిష్కరించబడింది", suggestion: "సూచించిన తదుపరి అడుగు",
+      impactShow: "ఏమి కావచ్చు", reminder: "గుర్తు", dailyBadge: "రోజువారీ అలర్ట్", reset: "డెమో డేటాను రీసెట్ చేయి",
+      filterAll: "అన్నీ", filterOpen: "తెరిచినవి", filterResolved: "పరిష్కరించినవి",
+      dailyCard: "📅 రోజువారీ అలర్ట్", dailyOn: "రోజువారీ అలర్ట్ ఆన్‌లో ఉంచు", dailyTime: "సమయం",
+      dailyNow: "ఇప్పుడే అలర్ట్ చూడు", bannerTitle: "🔔 ఈరోజు అలర్ట్‌లు", bannerClose: "మూసివేయి",
+      dailyNone: "ఈరోజుకు అలర్ట్‌లు లేవు.", dailyNotifBody: n => `${n} సమస్య(లు) ఈరోజు మీ దృష్టిని కోరుతున్నాయి.`,
+      insightNone: "కొన్ని సమస్యలు జోడించండి, నమూనాలు ఇక్కడ కనిపిస్తాయి.",
+      insightMany: "మీ తెరిచిన సమస్యల్లో ఎక్కువ భాగం మధ్యస్థ లేదా అధిక ప్రాధాన్యతవి. ఒకదాన్ని ఎంచుకుని ఈరోజే ఒక చిన్న అడుగు వేయండి.",
+      insightDone: "బాగుంది! మీరు ఇప్పటికే కొన్ని సమస్యలను పరిష్కరించారు.",
+      alertFail: "ముందుగా మీ సమస్యను రాయండి.", noDesc: "వివరణ లేదు",
+      priorityNames: { Low: "తక్కువ", Medium: "మధ్యస్థం", High: "అధికం" },
+      sugg: { High: "దీన్ని ఒక చిన్న పనిగా విభజించి ఈరోజే మొదలుపెట్టండి.", Medium: "ఒక సులభమైన అడుగు ఎంచుకుని రేపు పురోగతిని చూడండి.", Low: "దీన్ని గమనిస్తూ అనువైన సమయంలో చూడండి." },
+      notUnsupported: "ఈ బ్రౌజర్‌లో నోటిఫికేషన్లకు మద్దతు లేదు.", notDenied: "నోటిఫికేషన్ అనుమతి ఇవ్వలేదు.", notEnabled: "ఈ పరికరంలో నోటిఫికేషన్లు ఆన్ అయ్యాయి."
+    },
+    mr: {
+      tagline: "तुमच्या समस्या. AI. प्रतिबंध.",
+      total: "एकूण समस्या", high: "उच्च प्राधान्य", done: "सोडवलेल्या",
+      form: "तुमची समस्या जोडा", problem: "तुमची समस्या काय आहे?", description: "सविस्तर लिहा",
+      impact: "यामुळे काय होऊ शकते?", impactPh: "उदा. बिल वेळेवर न भरल्यास दंड लागू शकतो.",
+      priority: "प्राधान्य", date: "स्मरणपत्र तारीख", add: "+ समस्या जोडा", dailyCheck: "रोज अलर्ट पाठवा",
+      list: "तुमच्या समस्या", alert: "🔔 स्मार्ट अलर्ट", alertText: "Steplet तुम्ही नोंदवलेल्या समस्यांमधील नमुने ओळखण्यास आणि छोटे पाऊल सुचवण्यास मदत करते.",
+      notify: "सूचना सुरू करा", empty: "अजून कोणतीही समस्या नाही. पहिली समस्या जोडा!",
+      remove: "हटवा", resolve: "सोडवली म्हणून चिन्हांकित करा", resolved: "सोडवली", suggestion: "सुचवलेले पुढील पाऊल",
+      impactShow: "काय होऊ शकते", reminder: "स्मरणपत्र", dailyBadge: "रोज अलर्ट", reset: "डेमो डेटा रीसेट करा",
+      filterAll: "सर्व", filterOpen: "उघड्या", filterResolved: "सोडवलेल्या",
+      dailyCard: "📅 रोजचा अलर्ट", dailyOn: "रोजचा अलर्ट चालू ठेवा", dailyTime: "वेळ",
+      dailyNow: "आत्ता अलर्ट पहा", bannerTitle: "🔔 आजचे अलर्ट", bannerClose: "बंद करा",
+      dailyNone: "आज कोणताही अलर्ट नाही.", dailyNotifBody: n => `${n} समस्या आज तुमचे लक्ष मागत आहेत.`,
+      insightNone: "काही समस्या जोडा, इथे नमुने दिसतील.",
+      insightMany: "तुमच्या बहुतेक उघड्या समस्या मध्यम किंवा उच्च प्राधान्याच्या आहेत. एक निवडा आणि आज एक छोटे पाऊल उचला.",
+      insightDone: "छान काम! तुम्ही काही समस्या आधीच सोडवल्या आहेत.",
+      alertFail: "आधी तुमची समस्या लिहा.", noDesc: "वर्णन नाही",
+      priorityNames: { Low: "कमी", Medium: "मध्यम", High: "उच्च" },
+      sugg: { High: "याचे एक छोटे काम करा आणि आजच सुरुवात करा.", Medium: "एक सोपे पाऊल निवडा आणि उद्या प्रगती पहा.", Low: "याचा मागोवा ठेवा आणि सोयीच्या वेळी पहा." },
+      notUnsupported: "या ब्राउझरमध्ये सूचना समर्थित नाहीत.", notDenied: "सूचनेची परवानगी दिली नाही.", notEnabled: "या डिव्हाइसवर सूचना सुरू झाल्या आहेत."
+    },
+    gu: {
+      tagline: "તમારી સમસ્યાઓ. AI. નિવારણ.",
+      total: "કુલ સમસ્યાઓ", high: "ઊંચી પ્રાથમિકતા", done: "ઉકેલાયેલી",
+      form: "તમારી સમસ્યા ઉમેરો", problem: "તમારી સમસ્યા શું છે?", description: "વિગતવાર લખો",
+      impact: "આના કારણે શું થઈ શકે?", impactPh: "દા.ત. બિલ સમયસર ન ભરાય તો દંડ લાગી શકે.",
+      priority: "પ્રાથમિકતા", date: "રિમાઇન્ડર તારીખ", add: "+ સમસ્યા ઉમેરો", dailyCheck: "દરરોજ એલર્ટ મોકલો",
+      list: "તમારી સમસ્યાઓ", alert: "🔔 સ્માર્ટ એલર્ટ", alertText: "Steplet તમે દાખલ કરેલી સમસ્યાઓમાં પેટર્ન શોધવામાં અને નાનાં પગલાં સૂચવવામાં મદદ કરે છે.",
+      notify: "નોટિફિકેશન ચાલુ કરો", empty: "હજી કોઈ સમસ્યા નથી. પહેલી ઉમેરો!",
+      remove: "કાઢી નાખો", resolve: "ઉકેલાયેલું ચિહ્નિત કરો", resolved: "ઉકેલાયેલું", suggestion: "સૂચવેલ આગળનું પગલું",
+      impactShow: "શું થઈ શકે", reminder: "રિમાઇન્ડર", dailyBadge: "દૈનિક એલર્ટ", reset: "ડેમો ડેટા રીસેટ કરો",
+      filterAll: "બધી", filterOpen: "ખુલ્લી", filterResolved: "ઉકેલાયેલી",
+      dailyCard: "📅 દૈનિક એલર્ટ", dailyOn: "દૈનિક એલર્ટ ચાલુ રાખો", dailyTime: "સમય",
+      dailyNow: "હમણાં એલર્ટ જુઓ", bannerTitle: "🔔 આજના એલર્ટ", bannerClose: "બંધ કરો",
+      dailyNone: "આજે કોઈ એલર્ટ નથી.", dailyNotifBody: n => `${n} સમસ્યા(ઓ) આજે તમારું ધ્યાન માગે છે.`,
+      insightNone: "થોડી સમસ્યાઓ ઉમેરો, પેટર્ન અહીં દેખાશે.",
+      insightMany: "તમારી મોટાભાગની ખુલ્લી સમસ્યાઓ મધ્યમ કે ઊંચી પ્રાથમિકતાની છે. એક પસંદ કરો અને આજે એક નાનું પગલું ભરો.",
+      insightDone: "સરસ કામ! તમે કેટલીક સમસ્યાઓ પહેલેથી ઉકેલી છે.",
+      alertFail: "પહેલા તમારી સમસ્યા લખો.", noDesc: "કોઈ વર્ણન નથી",
+      priorityNames: { Low: "ઓછી", Medium: "મધ્યમ", High: "ઊંચી" },
+      sugg: { High: "આને એક નાના કામમાં વહેંચો અને આજે જ શરૂ કરો.", Medium: "એક સરળ પગલું પસંદ કરો અને કાલે પ્રગતિ જુઓ.", Low: "આના પર નજર રાખો અને અનુકૂળ સમયે જુઓ." },
+      notUnsupported: "આ બ્રાઉઝરમાં નોટિફિકેશન સપોર્ટેડ નથી.", notDenied: "નોટિફિકેશનની પરવાનગી આપવામાં આવી નથી.", notEnabled: "આ ડિવાઇસ પર નોટિફિકેશન ચાલુ થયા છે."
+    },
+    pa: {
+      tagline: "ਤੁਹਾਡੀਆਂ ਸਮੱਸਿਆਵਾਂ। AI। ਰੋਕਥਾਮ।",
+      total: "ਕੁੱਲ ਸਮੱਸਿਆਵਾਂ", high: "ਉੱਚ ਤਰਜੀਹ", done: "ਹੱਲ ਹੋਈਆਂ",
+      form: "ਆਪਣੀ ਸਮੱਸਿਆ ਜੋੜੋ", problem: "ਤੁਹਾਡੀ ਸਮੱਸਿਆ ਕੀ ਹੈ?", description: "ਵੇਰਵਾ ਲਿਖੋ",
+      impact: "ਇਸ ਨਾਲ ਕੀ ਹੋ ਸਕਦਾ ਹੈ?", impactPh: "ਜਿਵੇਂ: ਬਿੱਲ ਸਮੇਂ ਸਿਰ ਨਾ ਭਰਿਆ ਤਾਂ ਜੁਰਮਾਨਾ ਲੱਗ ਸਕਦਾ ਹੈ।",
+      priority: "ਤਰਜੀਹ", date: "ਯਾਦ ਦਿਵਾਉਣ ਦੀ ਤਾਰੀਖ", add: "+ ਸਮੱਸਿਆ ਜੋੜੋ", dailyCheck: "ਰੋਜ਼ ਅਲਰਟ ਭੇਜੋ",
+      list: "ਤੁਹਾਡੀਆਂ ਸਮੱਸਿਆਵਾਂ", alert: "🔔 ਸਮਾਰਟ ਅਲਰਟ", alertText: "Steplet ਤੁਹਾਡੀਆਂ ਸਮੱਸਿਆਵਾਂ ਵਿੱਚ ਪੈਟਰਨ ਲੱਭਣ ਅਤੇ ਛੋਟੇ ਕਦਮ ਸੁਝਾਉਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ।",
+      notify: "ਨੋਟੀਫਿਕੇਸ਼ਨ ਚਾਲੂ ਕਰੋ", empty: "ਅਜੇ ਕੋਈ ਸਮੱਸਿਆ ਨਹੀਂ। ਪਹਿਲੀ ਜੋੜੋ!",
+      remove: "ਮਿਟਾਓ", resolve: "ਹੱਲ ਹੋਈ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਗਾਓ", resolved: "ਹੱਲ ਹੋਈ", suggestion: "ਸੁਝਾਇਆ ਅਗਲਾ ਕਦਮ",
+      impactShow: "ਕੀ ਹੋ ਸਕਦਾ ਹੈ", reminder: "ਯਾਦ ਦਿਵਾਉਣਾ", dailyBadge: "ਰੋਜ਼ਾਨਾ ਅਲਰਟ", reset: "ਡੈਮੋ ਡੇਟਾ ਰੀਸੈੱਟ ਕਰੋ",
+      filterAll: "ਸਾਰੀਆਂ", filterOpen: "ਖੁੱਲ੍ਹੀਆਂ", filterResolved: "ਹੱਲ ਹੋਈਆਂ",
+      dailyCard: "📅 ਰੋਜ਼ਾਨਾ ਅਲਰਟ", dailyOn: "ਰੋਜ਼ਾਨਾ ਅਲਰਟ ਚਾਲੂ ਰੱਖੋ", dailyTime: "ਸਮਾਂ",
+      dailyNow: "ਹੁਣੇ ਅਲਰਟ ਵੇਖੋ", bannerTitle: "🔔 ਅੱਜ ਦੇ ਅਲਰਟ", bannerClose: "ਬੰਦ ਕਰੋ",
+      dailyNone: "ਅੱਜ ਲਈ ਕੋਈ ਅਲਰਟ ਨਹੀਂ।", dailyNotifBody: n => `${n} ਸਮੱਸਿਆ(ਵਾਂ) ਅੱਜ ਤੁਹਾਡਾ ਧਿਆਨ ਮੰਗਦੀਆਂ ਹਨ।`,
+      insightNone: "ਕੁਝ ਸਮੱਸਿਆਵਾਂ ਜੋੜੋ, ਪੈਟਰਨ ਇੱਥੇ ਦਿਖਣਗੇ।",
+      insightMany: "ਤੁਹਾਡੀਆਂ ਜ਼ਿਆਦਾਤਰ ਖੁੱਲ੍ਹੀਆਂ ਸਮੱਸਿਆਵਾਂ ਮੱਧਮ ਜਾਂ ਉੱਚ ਤਰਜੀਹ ਦੀਆਂ ਹਨ। ਇੱਕ ਚੁਣੋ ਅਤੇ ਅੱਜ ਇੱਕ ਛੋਟਾ ਕਦਮ ਚੁੱਕੋ।",
+      insightDone: "ਵਧੀਆ ਕੰਮ! ਤੁਸੀਂ ਕੁਝ ਸਮੱਸਿਆਵਾਂ ਪਹਿਲਾਂ ਹੀ ਹੱਲ ਕਰ ਲਈਆਂ ਹਨ।",
+      alertFail: "ਪਹਿਲਾਂ ਆਪਣੀ ਸਮੱਸਿਆ ਲਿਖੋ।", noDesc: "ਕੋਈ ਵੇਰਵਾ ਨਹੀਂ",
+      priorityNames: { Low: "ਘੱਟ", Medium: "ਮੱਧਮ", High: "ਉੱਚ" },
+      sugg: { High: "ਇਸਨੂੰ ਇੱਕ ਛੋਟੇ ਕੰਮ ਵਿੱਚ ਵੰਡੋ ਅਤੇ ਅੱਜ ਹੀ ਸ਼ੁਰੂ ਕਰੋ।", Medium: "ਇੱਕ ਸੌਖਾ ਕਦਮ ਚੁਣੋ ਅਤੇ ਕੱਲ੍ਹ ਪ੍ਰਗਤੀ ਵੇਖੋ।", Low: "ਇਸ 'ਤੇ ਨਜ਼ਰ ਰੱਖੋ ਅਤੇ ਸੁਵਿਧਾਜਨਕ ਸਮੇਂ 'ਤੇ ਵੇਖੋ।" },
+      notUnsupported: "ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਨੋਟੀਫਿਕੇਸ਼ਨ ਸਮਰਥਿਤ ਨਹੀਂ ਹਨ।", notDenied: "ਨੋਟੀਫਿਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ।", notEnabled: "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਨੋਟੀਫਿਕੇਸ਼ਨ ਚਾਲੂ ਹਨ।"
+    },
+    ur: {
+      dir: "rtl",
+      tagline: "آپ کے مسائل۔ AI۔ روک تھام۔",
+      total: "کل مسائل", high: "زیادہ ترجیح", done: "حل شدہ",
+      form: "اپنا مسئلہ شامل کریں", problem: "آپ کا مسئلہ کیا ہے؟", description: "تفصیل لکھیں",
+      impact: "اس سے کیا ہو سکتا ہے؟", impactPh: "مثال: بل وقت پر نہ دیا تو جرمانہ ہو سکتا ہے۔",
+      priority: "ترجیح", date: "یاد دہانی کی تاریخ", add: "+ مسئلہ شامل کریں", dailyCheck: "روزانہ الرٹ بھیجیں",
+      list: "آپ کے مسائل", alert: "🔔 اسمارٹ الرٹ", alertText: "Steplet آپ کے درج کردہ مسائل میں پیٹرن پہچاننے اور چھوٹے اقدامات تجویز کرنے میں مدد کرتا ہے۔",
+      notify: "نوٹیفکیشن چالو کریں", empty: "ابھی کوئی مسئلہ نہیں۔ پہلا مسئلہ شامل کریں!",
+      remove: "حذف کریں", resolve: "حل شدہ نشان لگائیں", resolved: "حل ہو گیا", suggestion: "تجویز کردہ اگلا قدم",
+      impactShow: "کیا ہو سکتا ہے", reminder: "یاد دہانی", dailyBadge: "روزانہ الرٹ", reset: "ڈیمو ڈیٹا ری سیٹ کریں",
+      filterAll: "سب", filterOpen: "کھلے", filterResolved: "حل شدہ",
+      dailyCard: "📅 روزانہ کا الرٹ", dailyOn: "روزانہ الرٹ چالو رکھیں", dailyTime: "وقت",
+      dailyNow: "ابھی الرٹ دیکھیں", bannerTitle: "🔔 آج کے الرٹ", bannerClose: "بند کریں",
+      dailyNone: "آج کے لیے کوئی الرٹ نہیں۔", dailyNotifBody: n => `${n} مسئلہ/مسائل آج آپ کی توجہ چاہتے ہیں۔`,
+      insightNone: "کچھ مسائل شامل کریں، پیٹرن یہاں نظر آئیں گے۔",
+      insightMany: "آپ کے زیادہ تر کھلے مسائل درمیانی یا زیادہ ترجیح کے ہیں۔ ایک چنیں اور آج ایک چھوٹا قدم اٹھائیں۔",
+      insightDone: "شاباش! آپ کچھ مسائل پہلے ہی حل کر چکے ہیں۔",
+      alertFail: "پہلے اپنا مسئلہ لکھیں۔", noDesc: "کوئی تفصیل نہیں",
+      priorityNames: { Low: "کم", Medium: "درمیانی", High: "زیادہ" },
+      sugg: { High: "اسے ایک چھوٹے کام میں تقسیم کریں اور آج ہی شروع کریں۔", Medium: "ایک آسان قدم چنیں اور کل پیش رفت دیکھیں۔", Low: "اس پر نظر رکھیں اور مناسب وقت پر دیکھیں۔" },
+      notUnsupported: "اس براؤزر میں نوٹیفکیشن سپورٹ نہیں ہیں۔", notDenied: "نوٹیفکیشن کی اجازت نہیں دی گئی۔", notEnabled: "اس ڈیوائس پر نوٹیفکیشن چالو ہو گئے ہیں۔"
+    },
+    es: {
+      tagline: "Tus problemas. IA. Prevención.",
+      total: "Problemas totales", high: "Alta prioridad", done: "Resueltos",
+      form: "Añade tu problema", problem: "¿Cuál es tu problema?", description: "Descríbelo",
+      impact: "¿Qué podría pasar por esto?", impactPh: "Ej.: Podría olvidar pagar facturas y tener recargos.",
+      priority: "Prioridad", date: "Fecha del recordatorio", add: "+ Añadir problema", dailyCheck: "Enviar alerta diaria",
+      list: "Tus problemas", alert: "🔔 Alertas inteligentes", alertText: "Steplet te ayuda a notar patrones en los problemas que registras y sugiere pequeñas acciones.",
+      notify: "Activar notificaciones", empty: "Aún no hay problemas. ¡Añade el primero!",
+      remove: "Eliminar", resolve: "Marcar como resuelto", resolved: "Resuelto", suggestion: "Siguiente paso sugerido",
+      impactShow: "Qué podría pasar", reminder: "Recordatorio", dailyBadge: "Alerta diaria", reset: "Restablecer datos de demo",
+      filterAll: "Todos", filterOpen: "Abiertos", filterResolved: "Resueltos",
+      dailyCard: "📅 Alerta diaria", dailyOn: "Mantener alerta diaria activa", dailyTime: "Hora",
+      dailyNow: "Ver alerta ahora", bannerTitle: "🔔 Alertas de hoy", bannerClose: "Cerrar",
+      dailyNone: "No hay alertas para hoy.", dailyNotifBody: n => `${n} problema(s) necesitan tu atención hoy.`,
+      insightNone: "Añade algunos problemas y aquí aparecerán los patrones.",
+      insightMany: "La mayoría de tus problemas abiertos son de prioridad media o alta. Elige uno y da un pequeño paso hoy.",
+      insightDone: "¡Buen trabajo! Ya has resuelto algunos problemas.",
+      alertFail: "Primero escribe tu problema.", noDesc: "Sin descripción",
+      priorityNames: { Low: "Baja", Medium: "Media", High: "Alta" },
+      sugg: { High: "Divídelo en una acción pequeña y empieza hoy.", Medium: "Elige un paso manejable y revisa tu progreso mañana.", Low: "Llévalo en seguimiento y revísalo cuando puedas." },
+      notUnsupported: "Las notificaciones no son compatibles con este navegador.", notDenied: "No se concedió permiso para notificaciones.", notEnabled: "Las notificaciones están activadas en este dispositivo."
+    },
+    fr: {
+      tagline: "Vos problèmes. IA. Prévention.",
+      total: "Total des problèmes", high: "Haute priorité", done: "Résolus",
+      form: "Ajoutez votre problème", problem: "Quel est votre problème ?", description: "Décrivez-le",
+      impact: "Que pourrait-il se passer ?", impactPh: "Ex. : Je pourrais oublier de payer des factures et avoir des pénalités.",
+      priority: "Priorité", date: "Date de rappel", add: "+ Ajouter un problème", dailyCheck: "Envoyer une alerte quotidienne",
+      list: "Vos problèmes", alert: "🔔 Alertes intelligentes", alertText: "Steplet vous aide à repérer des schémas dans vos problèmes et suggère de petites actions.",
+      notify: "Activer les notifications", empty: "Aucun problème pour l'instant. Ajoutez le premier !",
+      remove: "Supprimer", resolve: "Marquer comme résolu", resolved: "Résolu", suggestion: "Prochaine étape suggérée",
+      impactShow: "Ce qui pourrait arriver", reminder: "Rappel", dailyBadge: "Alerte quotidienne", reset: "Réinitialiser les données de démo",
+      filterAll: "Tous", filterOpen: "Ouverts", filterResolved: "Résolus",
+      dailyCard: "📅 Alerte quotidienne", dailyOn: "Garder l'alerte quotidienne active", dailyTime: "Heure",
+      dailyNow: "Voir l'alerte maintenant", bannerTitle: "🔔 Alertes du jour", bannerClose: "Fermer",
+      dailyNone: "Aucune alerte pour aujourd'hui.", dailyNotifBody: n => `${n} problème(s) demandent votre attention aujourd'hui.`,
+      insightNone: "Ajoutez quelques problèmes et les tendances apparaîtront ici.",
+      insightMany: "La plupart de vos problèmes ouverts sont de priorité moyenne ou haute. Choisissez-en un et faites un petit pas aujourd'hui.",
+      insightDone: "Bravo ! Vous avez déjà résolu certains problèmes.",
+      alertFail: "Veuillez d'abord écrire votre problème.", noDesc: "Aucune description",
+      priorityNames: { Low: "Faible", Medium: "Moyenne", High: "Haute" },
+      sugg: { High: "Découpez-le en une petite action et commencez aujourd'hui.", Medium: "Choisissez une étape simple et revoyez vos progrès demain.", Low: "Suivez-le et revoyez-le quand vous le pouvez." },
+      notUnsupported: "Les notifications ne sont pas prises en charge par ce navigateur.", notDenied: "L'autorisation de notification n'a pas été accordée.", notEnabled: "Les notifications sont activées sur cet appareil."
+    },
+    ar: {
+      dir: "rtl",
+      tagline: "مشاكلك. الذكاء الاصطناعي. الوقاية.",
+      total: "إجمالي المشكلات", high: "أولوية عالية", done: "تم حلها",
+      form: "أضف مشكلتك", problem: "ما مشكلتك؟", description: "صفها",
+      impact: "ماذا قد يحدث بسببها؟", impactPh: "مثال: قد أنسى دفع الفواتير فأتعرض لغرامات.",
+      priority: "الأولوية", date: "تاريخ التذكير", add: "+ أضف مشكلة", dailyCheck: "أرسل تنبيهًا يوميًا",
+      list: "مشكلاتك", alert: "🔔 التنبيهات الذكية", alertText: "يساعدك Steplet على ملاحظة الأنماط في المشكلات التي تدخلها ويقترح خطوات صغيرة.",
+      notify: "تفعيل الإشعارات", empty: "لا توجد مشكلات بعد. أضف أول مشكلة!",
+      remove: "حذف", resolve: "وضع علامة تم الحل", resolved: "تم الحل", suggestion: "الخطوة التالية المقترحة",
+      impactShow: "ما قد يحدث", reminder: "تذكير", dailyBadge: "تنبيه يومي", reset: "إعادة ضبط البيانات التجريبية",
+      filterAll: "الكل", filterOpen: "مفتوحة", filterResolved: "تم حلها",
+      dailyCard: "📅 التنبيه اليومي", dailyOn: "إبقاء التنبيه اليومي مفعّلًا", dailyTime: "الوقت",
+      dailyNow: "عرض التنبيه الآن", bannerTitle: "🔔 تنبيهات اليوم", bannerClose: "إغلاق",
+      dailyNone: "لا توجد تنبيهات لليوم.", dailyNotifBody: n => `${n} مشكلة تحتاج اهتمامك اليوم.`,
+      insightNone: "أضف بعض المشكلات وستظهر الأنماط هنا.",
+      insightMany: "معظم مشكلاتك المفتوحة ذات أولوية متوسطة أو عالية. اختر واحدة واتخذ خطوة صغيرة اليوم.",
+      insightDone: "عمل رائع! لقد حللت بعض المشكلات بالفعل.",
+      alertFail: "اكتب مشكلتك أولًا.", noDesc: "لا يوجد وصف",
+      priorityNames: { Low: "منخفضة", Medium: "متوسطة", High: "عالية" },
+      sugg: { High: "قسّمها إلى خطوة صغيرة وابدأ اليوم.", Medium: "اختر خطوة يسيرة وراجع تقدمك غدًا.", Low: "تابعها وراجعها عندما تستطيع." },
+      notUnsupported: "الإشعارات غير مدعومة في هذا المتصفح.", notDenied: "لم يتم منح إذن الإشعارات.", notEnabled: "تم تفعيل الإشعارات على هذا الجهاز."
+    },
+    zh: {
+      tagline: "你的问题。AI。预防。",
+      total: "问题总数", high: "高优先级", done: "已解决",
+      form: "添加你的问题", problem: "你遇到了什么问题？", description: "详细描述",
+      impact: "这可能会导致什么？", impactPh: "例如：我可能忘记交账单，产生滞纳金。",
+      priority: "优先级", date: "提醒日期", add: "+ 添加问题", dailyCheck: "每日提醒",
+      list: "你的问题", alert: "🔔 智能提醒", alertText: "Steplet 帮你发现所录入问题中的规律，并建议小行动。",
+      notify: "开启通知", empty: "还没有问题。添加你的第一个问题吧！",
+      remove: "删除", resolve: "标记为已解决", resolved: "已解决", suggestion: "建议的下一步",
+      impactShow: "可能后果", reminder: "提醒", dailyBadge: "每日提醒", reset: "重置演示数据",
+      filterAll: "全部", filterOpen: "未解决", filterResolved: "已解决",
+      dailyCard: "📅 每日提醒", dailyOn: "保持每日提醒开启", dailyTime: "时间",
+      dailyNow: "立即查看提醒", bannerTitle: "🔔 今日提醒", bannerClose: "关闭",
+      dailyNone: "今天没有提醒。", dailyNotifBody: n => `今天有 ${n} 个问题需要你关注。`,
+      insightNone: "添加一些问题后，这里会显示规律。",
+      insightMany: "你的大部分未解决问题是中或高优先级。选一个，今天迈出一小步。",
+      insightDone: "做得好！你已经解决了一些问题。",
+      alertFail: "请先输入你的问题。", noDesc: "无描述",
+      priorityNames: { Low: "低", Medium: "中", High: "高" },
+      sugg: { High: "把它拆成一个小行动，今天就开始。", Medium: "选择一个可以完成的步骤，明天回顾进展。", Low: "记录下来，方便时再回顾。" },
+      notUnsupported: "此浏览器不支持通知。", notDenied: "未授予通知权限。", notEnabled: "此设备已开启通知。"
+    },
+    ja: {
+      tagline: "あなたの問題。AI。予防。",
+      total: "問題の総数", high: "優先度：高", done: "解決済み",
+      form: "問題を追加", problem: "どんな問題がありますか？", description: "詳しく書く",
+      impact: "これによって何が起こりえますか？", impactPh: "例：請求書の支払いを忘れて延滞料金が発生するかもしれない。",
+      priority: "優先度", date: "リマインダーの日付", add: "+ 問題を追加", dailyCheck: "毎日アラートを送る",
+      list: "あなたの問題", alert: "🔔 スマートアラート", alertText: "Steplet は、入力された問題の傾向を見つけ、小さな行動を提案します。",
+      notify: "通知をオンにする", empty: "まだ問題がありません。最初の問題を追加しましょう！",
+      remove: "削除", resolve: "解決済みにする", resolved: "解決済み", suggestion: "おすすめの次のステップ",
+      impactShow: "起こりうること", reminder: "リマインダー", dailyBadge: "毎日のアラート", reset: "デモデータをリセット",
+      filterAll: "すべて", filterOpen: "未解決", filterResolved: "解決済み",
+      dailyCard: "📅 毎日のアラート", dailyOn: "毎日のアラートをオンにする", dailyTime: "時刻",
+      dailyNow: "今すぐアラートを見る", bannerTitle: "🔔 今日のアラート", bannerClose: "閉じる",
+      dailyNone: "今日のアラートはありません。", dailyNotifBody: n => `今日は ${n} 件の問題が注意を必要としています。`,
+      insightNone: "いくつか問題を追加すると、ここに傾向が表示されます。",
+      insightMany: "未解決の問題の多くは中または高優先度です。ひとつ選んで、今日小さな一歩を踏み出しましょう。",
+      insightDone: "よくできました！すでにいくつかの問題を解決しています。",
+      alertFail: "まず問題を入力してください。", noDesc: "説明なし",
+      priorityNames: { Low: "低", Medium: "中", High: "高" },
+      sugg: { High: "小さな行動に分けて、今日から取り組みましょう。", Medium: "取り組みやすいステップを選び、明日進捗を確認しましょう。", Low: "この問題を記録しておき、都合の良いときに見直しましょう。" },
+      notUnsupported: "このブラウザでは通知がサポートされていません。", notDenied: "通知の許可が与えられませんでした。", notEnabled: "このデバイスで通知がオンになりました。"
+    },
+    ru: {
+      tagline: "Ваши проблемы. ИИ. Профилактика.",
+      total: "Всего проблем", high: "Высокий приоритет", done: "Решено",
+      form: "Добавьте проблему", problem: "Какая у вас проблема?", description: "Опишите подробнее",
+      impact: "Что может произойти из-за этого?", impactPh: "Например: я могу забыть оплатить счета и получить штрафы.",
+      priority: "Приоритет", date: "Дата напоминания", add: "+ Добавить проблему", dailyCheck: "Отправлять ежедневное напоминание",
+      list: "Ваши проблемы", alert: "🔔 Умные оповещения", alertText: "Steplet помогает замечать закономерности в введённых проблемах и предлагает небольшие действия.",
+      notify: "Включить уведомления", empty: "Пока проблем нет. Добавьте первую!",
+      remove: "Удалить", resolve: "Отметить как решённое", resolved: "Решено", suggestion: "Предлагаемый следующий шаг",
+      impactShow: "Что может произойти", reminder: "Напоминание", dailyBadge: "Ежедневное напоминание", reset: "Сбросить демо-данные",
+      filterAll: "Все", filterOpen: "Открытые", filterResolved: "Решённые",
+      dailyCard: "📅 Ежедневное напоминание", dailyOn: "Оставить ежедневное напоминание включённым", dailyTime: "Время",
+      dailyNow: "Показать напоминание сейчас", bannerTitle: "🔔 Напоминания на сегодня", bannerClose: "Закрыть",
+      dailyNone: "На сегодня напоминаний нет.", dailyNotifBody: n => `${n} проблем(ы) требуют вашего внимания сегодня.`,
+      insightNone: "Добавьте несколько проблем, и здесь появятся закономерности.",
+      insightMany: "Большинство открытых проблем имеют средний или высокий приоритет. Выберите одну и сделайте небольшой шаг сегодня.",
+      insightDone: "Отлично! Вы уже решили некоторые проблемы.",
+      alertFail: "Сначала введите проблему.", noDesc: "Нет описания",
+      priorityNames: { Low: "Низкий", Medium: "Средний", High: "Высокий" },
+      sugg: { High: "Разбейте это на одно небольшое действие и начните сегодня.", Medium: "Выберите один посильный шаг и проверьте прогресс завтра.", Low: "Следите за этим и просматривайте, когда будет удобно." },
+      notUnsupported: "Уведомления не поддерживаются в этом браузере.", notDenied: "Разрешение на уведомления не предоставлено.", notEnabled: "Уведомления включены на этом устройстве."
+    }
+  };
+
+  let problems = JSON.parse(localStorage.getItem("stepletDemo") || "null") || SAMPLE.map(p => ({ ...p }));
+  let settings = JSON.parse(localStorage.getItem("stepletSettings") || "null") || { dailyOn: true, dailyTime: "09:00", lastShown: "" };
+  let nextId = Math.max(0, ...problems.map(p => p.id)) + 1;
+  let filter = "All";
+
+  function lang() { return document.getElementById("language").value; }
+  function t(key) { return translations[lang()][key]; }
+  function save() { localStorage.setItem("stepletDemo", JSON.stringify(problems)); }
+  function saveSettings() { localStorage.setItem("stepletSettings", JSON.stringify(settings)); }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function nowHM() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function changeLanguage() {
+    const keys = {
+      tagline: "tagline", totalLabel: "total", highLabel: "high", doneLabel: "done",
+      formTitle: "form", problemLabel: "problem", descriptionLabel: "description",
+      impactLabel: "impact", priorityLabel: "priority", dateLabel: "date", addButton: "add",
+      dailyCheckLabel: "dailyCheck", listTitle: "list", alertTitle: "alert", alertText: "alertText",
+      notifyButton: "notify", resetBtn: "reset", "f-All": "filterAll", "f-Open": "filterOpen",
+      "f-Resolved": "filterResolved", dailyCardTitle: "dailyCard", dailyOnLabel: "dailyOn",
+      dailyTimeLabel: "dailyTime", dailyNowBtn: "dailyNow", bannerTitle: "bannerTitle", bannerClose: "bannerClose"
+    };
+    for (const id in keys) document.getElementById(id).textContent = t(keys[id]);
+    document.getElementById("impact").placeholder = t("impactPh");
+    localStorage.setItem("stepletLang", lang());
+    applyDirection();
+    render();
+  }
+
+  function applyDirection() {
+    const rtl = translations[lang()].dir === "rtl";
+    document.documentElement.lang = lang();
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+    document.querySelectorAll("#problemTitle, #description, #impact").forEach(el => {
+      el.lang = lang();
+      el.dir = rtl ? "rtl" : "ltr";
+      el.setAttribute("inputmode", "text");
+    });
+  }
+
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f));
+    render();
+  }
+
+  function addProblem() {
+    const title = document.getElementById("problemTitle").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const impact = document.getElementById("impact").value.trim();
+    const priority = document.getElementById("priority").value;
+    const reminder = document.getElementById("reminder").value;
+    const daily = document.getElementById("daily").checked;
+    if (!title) { alert(t("alertFail")); return; }
+
+    problems.unshift({ id: nextId++, title, description, impact, priority, reminder, daily, resolved: false });
+    save();
+    ["problemTitle", "description", "impact", "reminder"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("daily").checked = false;
+    render();
+  }
+
+  function deleteProblem(id) { problems = problems.filter(p => p.id !== id); save(); render(); }
+  function resolveProblem(id) { problems = problems.map(p => p.id === id ? { ...p, resolved: true } : p); save(); render(); }
+
+  function resetDemo() {
+    problems = SAMPLE.map(p => ({ ...p }));
+    nextId = Math.max(...problems.map(p => p.id)) + 1;
+    save(); render();
+  }
+
+  // ----- Daily alert -----
+  function dailyList() {
+    const today = todayStr();
+    return problems.filter(p => !p.resolved && (p.daily || p.reminder === today));
+  }
+
+  function showBanner(list) {
+    const banner = document.getElementById("dailyBanner");
+    const body = document.getElementById("bannerBody");
+    body.innerHTML = "";
+    if (!list.length) {
+      const p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = t("dailyNone");
+      body.appendChild(p);
+    } else {
+      const ul = document.createElement("ul");
+      list.forEach(p => {
+        const li = document.createElement("li");
+        li.textContent = `${p.title}${p.impact ? " — " + p.impact : ""}`;
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    }
+    banner.hidden = false;
+  }
+
+  function hideBanner() { document.getElementById("dailyBanner").hidden = true; }
+
+  function checkDaily(force) {
+    const list = dailyList();
+    if (!force) {
+      if (!settings.dailyOn) return;
+      if (settings.lastShown === todayStr()) return;
+      if (nowHM() < settings.dailyTime) return;
+      settings.lastShown = todayStr();
+      saveSettings();
+    }
+    showBanner(list);
+    if ("Notification" in window && Notification.permission === "granted" && list.length) {
+      new Notification("Steplet", { body: t("dailyNotifBody")(list.length) });
+    }
+  }
+
+  function loadSettingsUI() {
+    document.getElementById("dailyOn").checked = !!settings.dailyOn;
+    document.getElementById("dailyTime").value = settings.dailyTime;
+  }
+
+  document.getElementById("dailyOn").addEventListener("change", e => {
+    settings.dailyOn = e.target.checked; saveSettings();
+  });
+  document.getElementById("dailyTime").addEventListener("change", e => {
+    settings.dailyTime = e.target.value || "09:00"; settings.lastShown = ""; saveSettings();
+  });
+
+  // ----- Render -----
+  function render() {
+    document.getElementById("total").textContent = problems.length;
+    document.getElementById("high").textContent = problems.filter(p => p.priority === "High" && !p.resolved).length;
+    document.getElementById("done").textContent = problems.filter(p => p.resolved).length;
+
+    const shown = problems.filter(p =>
+      filter === "All" ? true : filter === "Open" ? !p.resolved : p.resolved
+    );
+
+    const list = document.getElementById("problemList");
+    list.innerHTML = "";
+
+    if (!shown.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = `<div class="icon">🌱</div>${t("empty")}`;
+      list.appendChild(empty);
+    }
+
+    shown.forEach(p => {
+      const item = document.createElement("div");
+      item.className = `problem ${p.priority}${p.resolved ? " resolved" : ""}`;
+
+      const row = document.createElement("div");
+      row.className = "prow";
+
+      const info = document.createElement("div");
+      info.style.minWidth = "0";
+      info.style.flex = "1";
+
+      const title = document.createElement("div");
+      title.className = "ptitle";
+      title.textContent = p.title;
+
+      const details = document.createElement("div");
+      details.className = "pdesc";
+      details.textContent = p.description || t("noDesc");
+
+      info.append(title, details);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      if (!p.resolved) {
+        const resolve = document.createElement("button");
+        resolve.textContent = "✓ " + t("resolve");
+        resolve.onclick = () => resolveProblem(p.id);
+        actions.appendChild(resolve);
+      }
+      const remove = document.createElement("button");
+      remove.className = "del";
+      remove.textContent = t("remove");
+      remove.onclick = () => deleteProblem(p.id);
+      actions.appendChild(remove);
+
+      row.append(info, actions);
+
+      item.appendChild(row);
+
+      if (p.impact) {
+        const impact = document.createElement("div");
+        impact.className = "pimpact";
+        impact.textContent = `⚠️ ${t("impactShow")}: ${p.impact}`;
+        item.appendChild(impact);
+      }
+
+      const suggestion = document.createElement("div");
+      suggestion.className = "psugg";
+      suggestion.textContent = `💡 ${t("suggestion")}: ${t("sugg")[p.priority]}`;
+      item.appendChild(suggestion);
+
+      const meta = document.createElement("div");
+      meta.className = "pmeta";
+      const pr = document.createElement("span");
+      pr.className = `pill ${p.priority}`;
+      pr.textContent = t("priorityNames")[p.priority];
+      meta.appendChild(pr);
+      if (p.reminder) {
+        const d = document.createElement("span");
+        d.className = "pill date";
+        d.textContent = `📅 ${t("reminder")}: ${p.reminder}`;
+        meta.appendChild(d);
+      }
+      if (p.daily) {
+        const dl = document.createElement("span");
+        dl.className = "pill daily";
+        dl.textContent = `🔁 ${t("dailyBadge")}`;
+        meta.appendChild(dl);
+      }
+      if (p.resolved) {
+        const s = document.createElement("span");
+        s.className = "pill done";
+        s.textContent = "✔ " + t("resolved");
+        meta.appendChild(s);
+      }
+      item.appendChild(meta);
+      list.appendChild(item);
+    });
+
+    renderInsight();
+  }
+
+  function renderInsight() {
+    const open = problems.filter(p => !p.resolved);
+    const resolvedCount = problems.length - open.length;
+    let msg = t("insightNone");
+    if (open.filter(p => p.priority !== "Low").length >= 2) msg = t("insightMany");
+    else if (resolvedCount > 0) msg = t("insightDone");
+    document.getElementById("insight").textContent = msg;
+  }
+
+  async function enableNotifications() {
+    if (!("Notification" in window)) { alert(t("notUnsupported")); return; }
+    const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      new Notification("Steplet", { body: t("notEnabled") });
+    } else {
+      alert(t("notDenied"));
+    }
+  }
+
+  // Start up
+  const savedLang = localStorage.getItem("stepletLang");
+  if (savedLang && translations[savedLang]) document.getElementById("language").value = savedLang;
+  loadSettingsUI();
+  changeLanguage();
+  checkDaily(false);
+  setInterval(() => checkDaily(false), 30000);
+</script>
+</body>
+</html>
