@@ -4,68 +4,67 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Steplet</title>
-<meta name="claude:search" content="Steplet is a problem tracker for logging everyday problems, their possible impact and priority, with reminder dates, a daily alert and Hindi, English and other language options. Use it to break problems into small next steps."><style>
+<meta name="claude:search" content="Steplet is a problem tracker for logging everyday problems with their possible impact and priority, plus practical step-by-step suggestions. Available in many languages.">
+<style>
   :root {
-    --bg: #070f1f;
-    --surface: rgba(17, 31, 56, 0.72);
-    --surface-solid: #111f38;
-    --border: rgba(91, 127, 180, 0.18);
-    --text: #f1f5fb;
-    --muted: #9eabc1;
-    --accent: #35d9ff;
-    --accent-2: #7c6cff;
-    --high: #ff7a7a;
-    --med: #ffc857;
-    --low: #5ee6b0;
+    --bg: #0c0a1d;
+    --surface: rgba(24, 20, 48, 0.72);
+    --surface-solid: #181430;
+    --border: rgba(167, 139, 250, 0.18);
+    --text: #f5f3ff;
+    --muted: #a5a0c4;
+    --accent: #a78bfa;
+    --accent-2: #7c3aed;
+    --high: #fb7185;
+    --med: #fbbf24;
+    --low: #34d399;
     --radius: 18px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Arabic", "Noto Sans JP", "Noto Sans SC", Arial, sans-serif;
     color: var(--text);
     min-height: 100vh;
-    padding: 28px 16px 40px;
+    padding: 24px 16px 40px;
     background:
-      radial-gradient(900px 500px at 10% -10%, rgba(53, 217, 255, 0.14), transparent 60%),
-      radial-gradient(800px 500px at 110% 10%, rgba(124, 108, 255, 0.16), transparent 60%),
+      radial-gradient(900px 500px at 10% -10%, rgba(124, 58, 237, 0.22), transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, rgba(236, 72, 153, 0.12), transparent 60%),
       var(--bg);
     background-attachment: fixed;
   }
   .container { max-width: 880px; margin: 0 auto; }
 
-  header {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
-  }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .logo-mark {
-    width: 48px; height: 48px; border-radius: 14px;
-    display: grid; place-items: center; font-size: 24px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow: 0 10px 30px rgba(53, 217, 255, 0.25);
-  }
-  .logo { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
-  .logo span { color: var(--accent); }
-  .tagline { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  select.lang {
+  /* Top bar + hero */
+  .top { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .lang {
     background: var(--surface-solid); color: var(--text);
     border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 14px; font: inherit; cursor: pointer;
+    padding: 10px 14px; font: inherit; cursor: pointer; max-width: 220px;
   }
-
-  /* Daily banner */
-  .banner {
-    background: linear-gradient(135deg, rgba(53,217,255,0.16), rgba(124,108,255,0.16));
-    border: 1px solid rgba(53,217,255,0.35);
-    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px;
-    box-shadow: 0 12px 34px rgba(53,217,255,0.12);
-    animation: fadeIn .4s ease;
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-bottom: 26px; }
+  .logo-s {
+    width: 104px; height: 104px;
+    filter: drop-shadow(0 12px 28px rgba(124, 58, 237, 0.5));
+    animation: sIn 1.2s cubic-bezier(.34, 1.4, .64, 1) both;
   }
-  .banner[hidden] { display: none; }
-  .banner-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .banner-head strong { font-size: 16px; }
-  .banner ul { margin: 6px 0 0 18px; color: #c5d3e8; font-size: 14px; line-height: 1.7; }
-  .banner .close { background: transparent; color: var(--muted); box-shadow: none; border: 1px solid var(--border); padding: 6px 12px; font-size: 12px; }
+  @keyframes sIn {
+    0%   { opacity: 0; transform: translate(-160px, -110px) rotate(-320deg) scale(.3); }
+    55%  { opacity: 1; transform: translate(0, 0) rotate(16deg) scale(1.12); }
+    75%  { transform: rotate(-7deg) scale(.96); }
+    100% { opacity: 1; transform: none; }
+  }
+  .brand-name {
+    margin-top: 6px;
+    font-size: 32px; font-weight: 800; letter-spacing: 4px;
+    background: linear-gradient(90deg, #e9d5ff, #a78bfa 55%, #c4b5fd);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    opacity: 0; animation: nameIn .6s ease 1.1s forwards;
+  }
+  @keyframes nameIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .tagline { color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-s, .brand-name { animation: none; opacity: 1; }
+  }
 
   /* Stats */
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
@@ -74,11 +73,6 @@
     background: var(--surface); backdrop-filter: blur(10px);
     border: 1px solid var(--border); border-radius: var(--radius);
     padding: 18px 20px;
-  }
-  .stat::after {
-    content: ""; position: absolute; right: -20px; top: -20px;
-    width: 80px; height: 80px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(53,217,255,0.25), transparent 70%);
   }
   .stat strong { display: block; font-size: 30px; font-weight: 800; color: var(--accent); }
   .stat span { color: var(--muted); font-size: 13px; }
@@ -90,59 +84,53 @@
     background: var(--surface); backdrop-filter: blur(10px);
     border: 1px solid var(--border); border-radius: var(--radius);
     padding: 24px; margin-bottom: 20px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
   }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
   h2 { font-size: 18px; font-weight: 700; }
 
-  label { display: block; color: #c5d3e8; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  label { display: block; color: #d4cdf0; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
   input, select, textarea {
     width: 100%; font: inherit; color: var(--text);
-    background: #0a1629; border: 1px solid #2a3d5e; border-radius: 12px;
+    background: #100d24; border: 1px solid #332b5a; border-radius: 12px;
     padding: 12px 14px; margin-bottom: 16px; outline: none;
     transition: border-color .2s, box-shadow .2s;
   }
   input:focus, select:focus, textarea:focus {
-    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(53,217,255,0.18);
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(167,139,250,0.2);
   }
-  textarea { min-height: 72px; resize: vertical; }
-  input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
-  .check {
-    display: flex; align-items: center; gap: 10px; cursor: pointer;
-    color: #c5d3e8; font-size: 14px; margin-bottom: 16px;
-  }
+  textarea { min-height: 84px; resize: vertical; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .grid-2 > div { min-width: 0; }
 
   button {
     font: inherit; font-weight: 700; border: none; cursor: pointer;
-    border-radius: 12px; padding: 12px 18px; color: #061022;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 12px; padding: 12px 18px; color: #fff;
+    background: linear-gradient(135deg, #a78bfa, var(--accent-2));
     transition: transform .15s, box-shadow .15s, opacity .15s;
-    box-shadow: 0 8px 20px rgba(53,217,255,0.2);
+    box-shadow: 0 8px 20px rgba(124,58,237,0.3);
   }
-  button:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(53,217,255,0.3); }
+  button:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(124,58,237,0.45); }
   button:active { transform: translateY(0); }
   button.full { width: 100%; font-size: 15px; }
   button.ghost {
     background: transparent; color: var(--muted);
     border: 1px solid var(--border); box-shadow: none;
   }
-  button.ghost:hover { color: var(--text); border-color: var(--accent); }
 
   .chip {
     background: transparent; color: var(--muted);
     border: 1px solid var(--border); border-radius: 999px;
     padding: 7px 14px; font-size: 13px; box-shadow: none;
   }
-  .chip.active { background: rgba(53,217,255,0.15); color: var(--accent); border-color: var(--accent); }
+  .chip.active { background: rgba(167,139,250,0.18); color: #ddd6fe; border-color: var(--accent); }
   .chip:hover { transform: none; box-shadow: none; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
 
   /* Problem items */
   .problem {
     position: relative;
-    background: #0c1a33; border: 1px solid #1f3352;
+    background: #120f28; border: 1px solid #2a2350;
     border-radius: 14px; padding: 16px 18px 16px 20px;
     margin-top: 12px; overflow: hidden;
     animation: fadeIn .3s ease;
@@ -157,56 +145,48 @@
   .problem.resolved { opacity: .55; }
   .problem.resolved .ptitle { text-decoration: line-through; }
   .prow { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-  .ptitle { font-weight: 700; font-size: 16px; }
-  .pdesc { color: var(--muted); margin-top: 6px; line-height: 1.5; font-size: 14px; }
+  .ptitle { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+  .pdesc { color: var(--muted); margin-top: 6px; line-height: 1.5; font-size: 14px; overflow-wrap: anywhere; }
   .pimpact {
-    margin-top: 10px; font-size: 13px; color: #ffd6a0;
-    background: rgba(255,200,87,0.08); border-radius: 10px; padding: 8px 12px; line-height: 1.5;
+    margin-top: 10px; font-size: 13px; color: #fde68a;
+    background: rgba(251,191,36,0.08); border-radius: 10px; padding: 8px 12px; line-height: 1.5;
   }
   .psugg {
-    margin-top: 8px; font-size: 13px; color: #c5d3e8;
-    background: rgba(53,217,255,0.07); border-radius: 10px; padding: 8px 12px;
+    margin-top: 10px; font-size: 14px; color: #e4defa;
+    background: rgba(167,139,250,0.08); border-radius: 10px; padding: 10px 14px;
   }
+  .sugg-title { font-weight: 700; color: #ddd6fe; margin-bottom: 6px; font-size: 13px; }
+  .psugg ul { padding-left: 18px; line-height: 1.6; }
+  .psugg li { margin: 3px 0; }
   .pmeta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
   .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .3px; }
-  .pill.High { background: rgba(255,122,122,0.15); color: var(--high); }
-  .pill.Medium { background: rgba(255,200,87,0.15); color: var(--med); }
-  .pill.Low { background: rgba(94,230,176,0.15); color: var(--low); }
-  .pill.date { background: rgba(124,108,255,0.15); color: #b8aeff; }
-  .pill.daily { background: rgba(53,217,255,0.15); color: var(--accent); }
-  .pill.done { background: rgba(94,230,176,0.15); color: var(--low); }
+  .pill.High { background: rgba(251,113,133,0.15); color: var(--high); }
+  .pill.Medium { background: rgba(251,191,36,0.15); color: var(--med); }
+  .pill.Low { background: rgba(52,211,153,0.15); color: var(--low); }
+  .pill.date { background: rgba(167,139,250,0.15); color: #ddd6fe; }
+  .pill.done { background: rgba(52,211,153,0.15); color: var(--low); }
   .actions { display: flex; gap: 8px; margin-left: auto; }
   .actions button { padding: 7px 12px; font-size: 13px; box-shadow: none; }
-  .actions button.del { background: rgba(255,122,122,0.15); color: var(--high); }
+  .actions button.del { background: rgba(251,113,133,0.15); color: var(--high); }
   .actions button.del:hover { box-shadow: none; }
   .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
   .empty .icon { font-size: 40px; margin-bottom: 8px; }
-
-  .alert-box {
-    display: flex; gap: 14px; align-items: flex-start;
-    background: linear-gradient(135deg, rgba(53,217,255,0.08), rgba(124,108,255,0.08));
-    border: 1px solid rgba(53,217,255,0.2); border-radius: 14px; padding: 16px;
-    margin-bottom: 16px;
-  }
-  .alert-box .bulb { font-size: 22px; }
-  .alert-box p { color: #c5d3e8; line-height: 1.6; font-size: 14px; }
-  .muted { color: var(--muted); line-height: 1.6; font-size: 14px; }
-  .row-inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .row-inline input[type="time"] { width: auto; margin: 0; }
-  .switch-label { display: flex; align-items: center; gap: 8px; color: #c5d3e8; font-size: 14px; }
-
-  .premium {
-    background: linear-gradient(135deg, rgba(255,200,87,0.12), rgba(124,108,255,0.12)), var(--surface);
-    border-color: rgba(255,200,87,0.25);
-    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-  }
-  .premium h2 { margin-bottom: 4px; }
-  .premium button { background: linear-gradient(135deg, var(--med), #ff9f5a); color: #2a1d00; box-shadow: none; }
-  .premium .price { font-size: 22px; font-weight: 800; color: var(--med); }
-
-  footer { color: #6f7f9a; text-align: center; padding: 20px; font-size: 12px; line-height: 1.7; }
-
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Premium */
+  .premium {
+    background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(124,58,237,0.16)), var(--surface);
+    border-color: rgba(251,191,36,0.28);
+  }
+  .prem-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .price { font-size: 26px; font-weight: 800; color: var(--med); }
+  .price small { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .feat { list-style: none; margin-bottom: 18px; }
+  .feat li { position: relative; padding-left: 24px; margin: 8px 0; color: #ede9fe; font-size: 14px; line-height: 1.5; }
+  .feat li::before { content: "✓"; position: absolute; left: 0; color: var(--med); font-weight: 800; }
+  .premium button { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #2a1d00; box-shadow: none; }
+
+  footer { color: #7d76a0; text-align: center; padding: 20px; font-size: 12px; line-height: 1.7; }
 
   @media (max-width: 560px) {
     .stats { grid-template-columns: 1fr; }
@@ -219,15 +199,8 @@
 <body>
 <div class="container">
 
-  <header>
-    <div class="brand">
-      <div class="logo-mark">⚡</div>
-      <div>
-        <div class="logo">STEP<span>LET</span></div>
-        <p class="tagline" id="tagline">Your Problems. AI. Prevention.</p>
-      </div>
-    </div>
-    <select id="language" class="lang" onchange="changeLanguage()">
+  <header class="top">
+    <select id="language" class="lang" onchange="changeLanguage()" aria-label="Language">
       <option value="en">English</option>
       <option value="hi">Hindi</option>
       <option value="bn">Bengali</option>
@@ -246,31 +219,39 @@
     </select>
   </header>
 
-  <div id="dailyBanner" class="banner" hidden>
-    <div class="banner-head">
-      <strong id="bannerTitle">🔔 Aaj ke alerts</strong>
-      <button class="close" onclick="hideBanner()" id="bannerClose">Close</button>
-    </div>
-    <div id="bannerBody"></div>
+  <div class="hero">
+    <svg class="logo-s" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#e9d5ff"/>
+          <stop offset=".5" stop-color="#a78bfa"/>
+          <stop offset="1" stop-color="#6d28d9"/>
+        </linearGradient>
+      </defs>
+      <path d="M86 30 C86 14 34 14 34 38 C34 60 86 58 86 82 C86 106 34 106 34 90" fill="none" stroke="url(#sg)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="100" cy="100" r="8" fill="#e9d5ff"/>
+    </svg>
+    <div class="brand-name">Steplet</div>
+    <p class="tagline" id="tagline"></p>
   </div>
 
   <div class="stats">
-    <div class="stat"><strong id="total">0</strong><span id="totalLabel">Total Problems</span></div>
-    <div class="stat high"><strong id="high">0</strong><span id="highLabel">High Priority</span></div>
-    <div class="stat done"><strong id="done">0</strong><span id="doneLabel">Resolved</span></div>
+    <div class="stat"><strong id="total">0</strong><span id="totalLabel"></span></div>
+    <div class="stat high"><strong id="high">0</strong><span id="highLabel"></span></div>
+    <div class="stat done"><strong id="done">0</strong><span id="doneLabel"></span></div>
   </div>
 
   <section class="card">
-    <div class="card-head"><h2 id="formTitle">Add Your Problem</h2></div>
-    <label id="problemLabel" for="problemTitle">What is your problem?</label>
-    <input id="problemTitle" placeholder="Example: I forget important tasks">
-    <label id="descriptionLabel" for="description">Describe it</label>
-    <textarea id="description" placeholder="Tell us more about your problem..."></textarea>
-    <label id="impactLabel" for="impact">What could happen because of this?</label>
-    <textarea id="impact" placeholder="Example: I may miss bill payments and pay late fees."></textarea>
+    <div class="card-head"><h2 id="formTitle"></h2></div>
+    <label id="problemLabel" for="problemTitle"></label>
+    <input id="problemTitle" placeholder="">
+    <label id="descriptionLabel" for="description"></label>
+    <textarea id="description" placeholder=""></textarea>
+    <label id="impactLabel" for="impact"></label>
+    <textarea id="impact" placeholder=""></textarea>
     <div class="grid-2">
       <div>
-        <label id="priorityLabel" for="priority">Priority</label>
+        <label id="priorityLabel" for="priority"></label>
         <select id="priority">
           <option value="Low">Low</option>
           <option value="Medium" selected>Medium</option>
@@ -278,128 +259,204 @@
         </select>
       </div>
       <div>
-        <label id="dateLabel" for="reminder">Reminder date</label>
-        <input id="reminder" type="date">
+        <label id="dateLabel" for="targetDate"></label>
+        <input id="targetDate" type="date">
       </div>
     </div>
-    <label class="check"><input type="checkbox" id="daily"> <span id="dailyCheckLabel">Roz alert bhejo</span></label>
-    <button class="full" onclick="addProblem()" id="addButton">+ Add Problem</button>
+    <button class="full" onclick="addProblem()" id="addButton"></button>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <h2 id="listTitle">Your Problems</h2>
+      <h2 id="listTitle"></h2>
       <div class="toolbar">
-        <button class="chip active" data-filter="All" onclick="setFilter('All')" id="f-All">All</button>
-        <button class="chip" data-filter="Open" onclick="setFilter('Open')" id="f-Open">Open</button>
-        <button class="chip" data-filter="Resolved" onclick="setFilter('Resolved')" id="f-Resolved">Resolved</button>
+        <button class="chip active" data-filter="All" onclick="setFilter('All')" id="f-All"></button>
+        <button class="chip" data-filter="Open" onclick="setFilter('Open')" id="f-Open"></button>
+        <button class="chip" data-filter="Resolved" onclick="setFilter('Resolved')" id="f-Resolved"></button>
       </div>
     </div>
     <div id="problemList"></div>
-    <div style="margin-top:16px;text-align:right">
-      <button class="ghost" onclick="resetDemo()" id="resetBtn">Reset demo data</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-head"><h2 id="alertTitle">🔔 Smart Alerts</h2></div>
-    <div class="alert-box">
-      <div class="bulb">💡</div>
-      <div>
-        <p id="alertText">Steplet helps you notice patterns in the problems you enter and suggests small actions.</p>
-        <p id="insight" style="margin-top:8px;color:var(--accent)"></p>
-      </div>
-    </div>
-
-    <h2 id="dailyCardTitle" style="font-size:16px;margin-bottom:10px">📅 Roz ka alert</h2>
-    <div class="row-inline" style="margin-bottom:14px">
-      <label class="switch-label"><input type="checkbox" id="dailyOn"> <span id="dailyOnLabel">Daily alert chalu rakhein</span></label>
-      <label class="switch-label"><span id="dailyTimeLabel">Time</span> <input type="time" id="dailyTime"></label>
-    </div>
-    <div class="row-inline">
-      <button onclick="checkDaily(true)" id="dailyNowBtn">Abhi alert dekhein</button>
-      <button class="ghost" onclick="enableNotifications()" id="notifyButton">Enable Notifications</button>
-    </div>
   </section>
 
   <section class="card premium">
-    <div>
-      <h2>⭐ Premium</h2>
-      <p class="muted">Unlock premium features</p>
+    <div class="prem-top">
+      <h2 id="premTitle"></h2>
+      <div class="price">₹5<small>/month</small></div>
     </div>
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-      <span class="price">₹5<small style="font-size:13px;color:var(--muted)">/month</small></span>
-      <button onclick="alert('Premium payments will be activated in a future update.')">Explore Premium</button>
-    </div>
+    <ul class="feat" id="premFeat"></ul>
+    <button class="full" id="premBtn" onclick="showPremium()"></button>
   </section>
 
   <footer>
-    STEPLET © 2026 · Made by Prithvi Raj · Demo version · Your privacy matters.<br>
-    Suggestions are informational, not professional diagnoses.
+    <span id="footerA"></span><br>
+    <span id="footerB"></span>
   </footer>
 
 </div>
 
 <script>
-  const SAMPLE = [
-    { id: 1, title: "I forget important tasks", description: "Missed a bill payment last week.", impact: "I may pay late fees and lose track of other work.", priority: "High", reminder: "2026-12-18", daily: true, resolved: false },
-    { id: 2, title: "Too many notifications", description: "Phone buzzes constantly and I lose focus.", impact: "I get distracted and take longer to finish tasks.", priority: "Medium", reminder: "", daily: false, resolved: false },
-    { id: 3, title: "Late-night phone scrolling", description: "Sleep is getting worse.", impact: "Poor sleep may reduce my energy and mood.", priority: "Medium", reminder: "2026-12-20", daily: true, resolved: false },
-    { id: 4, title: "Water intake is low", description: "I forget to drink water during work.", impact: "I may feel tired or get headaches.", priority: "Low", reminder: "", daily: false, resolved: true }
+  const STORE_KEY = "stepletProblems";
+  const LANG_KEY = "stepletLang";
+  const RTL_LANGS = ["ur", "ar"];
+
+  // Suggestion rules. The first rule whose keywords match the problem text is used.
+  const SUGGESTION_RULES = [
+    {
+      re: /stress|anxious|anxiety|worry|worried|overthink|panic|lonely|तनाव|चिंता|घबराहट|परेशान|अकेला/i,
+      en: [
+        "Try slow breathing: breathe in for 4 seconds and out for 6, and repeat 5 times.",
+        "Write down what you can control today and what you cannot, and focus only on the first list.",
+        "Talk to one person you trust about this within the next few days."
+      ],
+      hi: [
+        "धीरे साँस लें: 4 सेकंड अंदर, 6 सेकंड बाहर, ऐसे 5 बार दोहराएँ।",
+        "लिखें कि आज आपके हाथ में क्या है और क्या नहीं, और सिर्फ़ पहली सूची पर ध्यान दें।",
+        "अगले कुछ दिनों में किसी भरोसेमंद व्यक्ति से इस बारे में बात करें।"
+      ]
+    },
+    {
+      re: /sleep|night|insomnia|late|नींद|रात|देर/i,
+      en: [
+        "Keep the same bedtime and wake-up time, even on weekends.",
+        "Dim the screen or turn on night mode for an hour before bed.",
+        "Avoid tea or coffee after early afternoon."
+      ],
+      hi: [
+        "वीकेंड पर भी सोने और उठने का समय एक जैसा रखें।",
+        "सोने से एक घंटा पहले स्क्रीन की रोशनी कम करें या नाइट मोड चालू करें।",
+        "दोपहर के बाद चाय या कॉफ़ी से बचें।"
+      ]
+    },
+    {
+      re: /bill|money|pay|payment|expense|loan|debt|rent|बिल|पैसे|पैसा|खर्च|उधार|किराया|कर्ज/i,
+      en: [
+        "Make one list of all bills with due dates, and set a reminder 3 days before each one.",
+        "Turn on auto-pay for bills where your bank allows it.",
+        "Write down every expense for one week to see where the money actually goes."
+      ],
+      hi: [
+        "सभी बिलों की एक सूची बनाएँ और हर बिल की तारीख से 3 दिन पहले रिमाइंडर लगाएँ।",
+        "जहाँ बैंक सुविधा दे, वहाँ बिल का ऑटो-पे चालू करें।",
+        "एक हफ़्ते का हर खर्च लिखें, पता चलेगा पैसा कहाँ जा रहा है।"
+      ]
+    },
+    {
+      re: /phone|mobile|scroll|social|instagram|youtube|reel|notification|screen time|फ़ोन|फोन|मोबाइल|स्क्रॉल|सोशल|नोटिफ|रील/i,
+      en: [
+        "Set a daily time limit for the apps you use too much, in Screen Time or Digital Wellbeing.",
+        "Keep your phone out of the bedroom at night, or charge it across the room.",
+        "Turn off notifications except calls and messages from real people."
+      ],
+      hi: [
+        "स्क्रीन टाइम या डिजिटल वेलबीइंग में ज़्यादा इस्तेमाल होने वाले ऐप पर रोज़ की लिमिट लगाएँ।",
+        "रात को फ़ोन बेडरूम से बाहर रखें, या उसे दूर चार्ज करें।",
+        "सिर्फ़ कॉल और ज़रूरी संदेशों के नोटिफ़िकेशन चालू रखें, बाकी बंद करें।"
+      ]
+    },
+    {
+      re: /tired|fatigue|headache|weak|pain|water|drink|थक|सिरदर्द|कमज़ोरी|कमजोरी|दर्द|पानी/i,
+      en: [
+        "Keep a water bottle on your desk and finish one refill before lunch.",
+        "Stand up and take a 5-minute walk or stretch every 1 to 2 hours.",
+        "If the tiredness or pain lasts more than a week, see a doctor."
+      ],
+      hi: [
+        "पानी की बोतल मेज़ पर रखें और दोपहर तक एक बार भरकर खत्म करें।",
+        "हर 1-2 घंटे में 5 मिनट चलें या स्ट्रेच करें।",
+        "थकान या दर्द एक हफ़्ते से ज़्यादा रहे, तो डॉक्टर से मिलें।"
+      ]
+    },
+    {
+      re: /forget|forgot|remember|miss|भूल|याद/i,
+      en: [
+        "Set a repeating reminder on your phone at a fixed time every day.",
+        "Write each task in one trusted place, like a notes app or a diary, instead of keeping it in your head.",
+        "Before sleeping, write down the 2 or 3 most important things for tomorrow."
+      ],
+      hi: [
+        "फ़ोन में एक तय समय पर रोज़ का रिमाइंडर लगाएँ।",
+        "काम को एक भरोसेमंद जगह (नोट्स ऐप या डायरी) में लिखें, सिर्फ़ दिमाग़ में न रखें।",
+        "सोने से पहले अगले दिन के 2-3 सबसे ज़रूरी काम लिख लें।"
+      ]
+    },
+    {
+      re: /work|task|study|exam|focus|procrastinat|deadline|homework|काम|पढ़ाई|पढाई|परीक्षा|ध्यान|टास्क/i,
+      en: [
+        "Break the task into a first step that takes under 10 minutes, and start with that step.",
+        "Work in 25-minute blocks with a 5-minute break in between.",
+        "Each night, write the top 3 tasks for tomorrow before you stop."
+      ],
+      hi: [
+        "काम का पहला छोटा कदम लिखें जो 10 मिनट में हो जाए, और वहीं से शुरू करें।",
+        "25 मिनट काम करें, फिर 5 मिनट का ब्रेक लें।",
+        "रोज़ रात को कल के 3 मुख्य काम लिखकर रखें।"
+      ]
+    }
   ];
 
-  const SUGGESTIONS = {
-    High: "Break this into one small action and tackle it today.",
-    Medium: "Choose one manageable step and review your progress tomorrow.",
-    Low: "Keep track of this issue and review it when convenient."
+  const DEFAULT_SUGGESTIONS = {
+    en: [
+      "Write the problem in one line: when it happens, where, and what you usually do next.",
+      "Track it for 3 days, so you can see the pattern before you change anything.",
+      "Pick one small change to try this week, and check the result after 7 days."
+    ],
+    hi: [
+      "समस्या को एक लाइन में लिखें: कब होती है, कहाँ होती है और उसके बाद आप आमतौर पर क्या करते हैं।",
+      "3 दिन तक इसका ट्रैक रखें, ताकि बदलाव से पहले पैटर्न दिख जाए।",
+      "इस हफ़्ते एक छोटा बदलाव चुनें, और 7 दिन बाद उसका असर देखें।"
+    ]
   };
 
   const translations = {
     en: {
       tagline: "Your Problems. AI. Prevention.",
+      problemPh: "Example: I forget important tasks",
       total: "Total Problems", high: "High Priority", done: "Resolved",
       form: "Add Your Problem", problem: "What is your problem?", description: "Describe it",
       impact: "What could happen because of this?", impactPh: "Example: I may miss bill payments and pay late fees.",
-      priority: "Priority", date: "Reminder date", add: "+ Add Problem", dailyCheck: "Send me a daily alert",
-      list: "Your Problems", alert: "🔔 Smart Alerts",
-      alertText: "Steplet helps you notice patterns in the problems you enter and suggests small actions.",
-      notify: "Enable Notifications", empty: "No problems here yet. Add your first one!",
-      remove: "Delete", resolve: "Mark Resolved", resolved: "Resolved", suggestion: "Suggested next step",
-      impactShow: "What could happen", reminder: "Reminder", dailyBadge: "Daily alert", reset: "Reset demo data",
+      priority: "Priority", date: "Target date (optional)", add: "+ Add Problem",
+      list: "Your Problems", empty: "No problems yet. Add your first one above.",
+      remove: "Delete", resolve: "Mark Resolved", resolved: "Resolved",
+      impactShow: "What could happen", dateShow: "Target", sugTitle: "Suggested steps",
       filterAll: "All", filterOpen: "Open", filterResolved: "Resolved",
-      dailyCard: "📅 Daily alert", dailyOn: "Keep daily alert on", dailyTime: "Time",
-      dailyNow: "See alert now", bannerTitle: "🔔 Today's alerts", bannerClose: "Close",
-      dailyNone: "No alerts for today.", dailyNotifBody: n => `${n} problem(s) need your attention today.`,
-      insightNone: "Add a few problems and patterns will appear here.",
-      insightMany: "Most of your open problems are Medium or High priority. Pick one and take a single step today.",
-      insightDone: "Nice work. You have already resolved some problems.",
-      alertFail: "Please enter your problem first.", noDesc: "No description",
+      premTitle: "⭐ Premium", premBtn: "Get Premium",
+      premMsg: "Premium will be available on Google Play soon.",
+      premFeat: [
+        "Unlimited problems",
+        "Detailed step-by-step plans for each problem",
+        "Export your problems as PDF",
+        "Backup across your devices"
+      ],
+      footerA: "STEPLET © 2026 · Made by Prithvi Raj · Your privacy matters.",
+      footerB: "Suggestions are general guidance, not professional advice.",
       priorityNames: { Low: "Low", Medium: "Medium", High: "High" },
-      sugg: { High: "Break this into one small action and tackle it today.", Medium: "Choose one manageable step and review your progress tomorrow.", Low: "Keep track of this issue and review it when convenient." },
-      notUnsupported: "Notifications are not supported in this browser.", notDenied: "Notification permission was not granted.", notEnabled: "Notifications are enabled on this device."
+      noDesc: "No description",
+      alertFail: "Please enter your problem first."
     },
     hi: {
       tagline: "आपकी समस्याएँ। AI। समाधान की शुरुआत।",
+      problemPh: "जैसे: मैं ज़रूरी काम भूल जाता हूँ",
       total: "कुल समस्याएँ", high: "अधिक प्राथमिकता", done: "हल हुई समस्याएँ",
       form: "अपनी समस्या जोड़ें", problem: "आपकी समस्या क्या है?", description: "समस्या समझाएँ",
       impact: "इस समस्या से क्या हो सकता है?", impactPh: "जैसे: मैं बिल समय पर न भर पाऊँ और जुर्माना लगे।",
-      priority: "प्राथमिकता", date: "रिमाइंडर की तारीख", add: "+ समस्या जोड़ें", dailyCheck: "रोज़ अलर्ट भेजें",
-      list: "आपकी समस्याएँ", alert: "🔔 स्मार्ट अलर्ट",
-      alertText: "Steplet आपकी दर्ज की गई समस्याओं में पैटर्न पहचानने और छोटे कदम सुझाने में मदद करता है।",
-      notify: "नोटिफिकेशन चालू करें", empty: "यहाँ अभी कोई समस्या नहीं है। पहली समस्या जोड़ें!",
-      remove: "हटाएँ", resolve: "हल हुई मार्क करें", resolved: "हल हो गई", suggestion: "अगला सुझाया गया कदम",
-      impactShow: "क्या हो सकता है", reminder: "रिमाइंडर", dailyBadge: "रोज़ अलर्ट", reset: "डेमो डेटा रीसेट करें",
+      priority: "प्राथमिकता", date: "लक्ष्य तारीख (वैकल्पिक)", add: "+ समस्या जोड़ें",
+      list: "आपकी समस्याएँ", empty: "अभी कोई समस्या नहीं है। ऊपर से पहली समस्या जोड़ें।",
+      remove: "हटाएँ", resolve: "हल हुई मार्क करें", resolved: "हल हो गई",
+      impactShow: "क्या हो सकता है", dateShow: "लक्ष्य", sugTitle: "सुझाए गए कदम",
       filterAll: "सभी", filterOpen: "खुली", filterResolved: "हल हुई",
-      dailyCard: "📅 रोज़ का अलर्ट", dailyOn: "रोज़ का अलर्ट चालू रखें", dailyTime: "समय",
-      dailyNow: "अभी अलर्ट देखें", bannerTitle: "🔔 आज के अलर्ट", bannerClose: "बंद करें",
-      dailyNone: "आज के लिए कोई अलर्ट नहीं है।", dailyNotifBody: n => `${n} समस्या(एँ) आज आपका ध्यान माँगती हैं।`,
-      insightNone: "कुछ समस्याएँ जोड़ें, पैटर्न यहाँ दिखेंगे।",
-      insightMany: "आपकी ज़्यादातर खुली समस्याएँ मध्यम या उच्च प्राथमिकता की हैं। एक चुनें और आज एक छोटा कदम उठाएँ।",
-      insightDone: "बढ़िया काम! आपने कुछ समस्याएँ पहले ही हल कर ली हैं।",
-      alertFail: "पहले अपनी समस्या लिखें।", noDesc: "कोई विवरण नहीं",
+      premTitle: "⭐ प्रीमियम", premBtn: "प्रीमियम लें",
+      premMsg: "प्रीमियम जल्द ही Google Play पर उपलब्ध होगा।",
+      premFeat: [
+        "असीमित समस्याएँ",
+        "हर समस्या के लिए विस्तृत कदम-दर-कदम योजना",
+        "समस्याएँ PDF में एक्सपोर्ट करें",
+        "सभी डिवाइस पर बैकअप"
+      ],
+      footerA: "STEPLET © 2026 · Made by Prithvi Raj · आपकी गोपनीयता मायने रखती है।",
+      footerB: "सुझाव सामान्य मार्गदर्शन हैं, पेशेवर सलाह नहीं।",
       priorityNames: { Low: "कम", Medium: "मध्यम", High: "उच्च" },
-      sugg: { High: "इसे एक छोटे कदम में बाँटें और आज ही शुरू करें।", Medium: "एक आसान कदम चुनें और कल अपनी प्रगति देखें।", Low: "इस पर नज़र रखें और सुविधा से देखें।" },
-      notUnsupported: "इस ब्राउज़र में नोटिफ़िकेशन समर्थित नहीं हैं।", notDenied: "नोटिफ़िकेशन की अनुमति नहीं दी गई।", notEnabled: "इस डिवाइस पर नोटिफ़िकेशन चालू हैं।"
+      noDesc: "कोई विवरण नहीं",
+      alertFail: "पहले अपनी समस्या लिखें।"
     },
     bn: {
       tagline: "আপনার সমস্যা। AI। প্রতিরোধ।",
@@ -691,51 +748,53 @@
     }
   };
 
-  let problems = JSON.parse(localStorage.getItem("stepletDemo") || "null") || SAMPLE.map(p => ({ ...p }));
-  let settings = JSON.parse(localStorage.getItem("stepletSettings") || "null") || { dailyOn: true, dailyTime: "09:00", lastShown: "" };
+  let problems = [];
+  try { problems = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch (e) { problems = []; }
+  if (!Array.isArray(problems)) problems = [];
   let nextId = Math.max(0, ...problems.map(p => p.id)) + 1;
   let filter = "All";
 
   function lang() { return document.getElementById("language").value; }
-  function t(key) { return translations[lang()][key]; }
-  function save() { localStorage.setItem("stepletDemo", JSON.stringify(problems)); }
-  function saveSettings() { localStorage.setItem("stepletSettings", JSON.stringify(settings)); }
-
-  function todayStr() {
-    const d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function t(key) {
+    const L = translations[lang()] || {};
+    return L[key] !== undefined ? L[key] : translations.en[key];
   }
-  function nowHM() {
-    const d = new Date();
-    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(problems)); } catch (e) {}
   }
 
-  function changeLanguage() {
-    const keys = {
+  function applyStaticText() {
+    const map = {
       tagline: "tagline", totalLabel: "total", highLabel: "high", doneLabel: "done",
       formTitle: "form", problemLabel: "problem", descriptionLabel: "description",
       impactLabel: "impact", priorityLabel: "priority", dateLabel: "date", addButton: "add",
-      dailyCheckLabel: "dailyCheck", listTitle: "list", alertTitle: "alert", alertText: "alertText",
-      notifyButton: "notify", resetBtn: "reset", "f-All": "filterAll", "f-Open": "filterOpen",
-      "f-Resolved": "filterResolved", dailyCardTitle: "dailyCard", dailyOnLabel: "dailyOn",
-      dailyTimeLabel: "dailyTime", dailyNowBtn: "dailyNow", bannerTitle: "bannerTitle", bannerClose: "bannerClose"
+      listTitle: "list", "f-All": "filterAll", "f-Open": "filterOpen", "f-Resolved": "filterResolved",
+      premTitle: "premTitle", premBtn: "premBtn", footerA: "footerA", footerB: "footerB"
     };
-    for (const id in keys) document.getElementById(id).textContent = t(keys[id]);
+    for (const id in map) document.getElementById(id).textContent = t(map[id]);
     document.getElementById("impact").placeholder = t("impactPh");
-    localStorage.setItem("stepletLang", lang());
-    applyDirection();
-    render();
+    document.getElementById("problemTitle").placeholder = t("problemPh");
+
+    document.querySelectorAll("#priority option").forEach(opt => {
+      opt.textContent = t("priorityNames")[opt.value];
+    });
+
+    const ul = document.getElementById("premFeat");
+    ul.innerHTML = "";
+    t("premFeat").forEach(f => {
+      const li = document.createElement("li");
+      li.textContent = f;
+      ul.appendChild(li);
+    });
   }
 
-  function applyDirection() {
-    const rtl = translations[lang()].dir === "rtl";
-    document.documentElement.lang = lang();
-    document.documentElement.dir = rtl ? "rtl" : "ltr";
-    document.querySelectorAll("#problemTitle, #description, #impact").forEach(el => {
-      el.lang = lang();
-      el.dir = rtl ? "rtl" : "ltr";
-      el.setAttribute("inputmode", "text");
-    });
+  function changeLanguage() {
+    const L = lang();
+    try { localStorage.setItem(LANG_KEY, L); } catch (e) {}
+    document.documentElement.lang = L;
+    document.documentElement.dir = RTL_LANGS.includes(L) ? "rtl" : "ltr";
+    applyStaticText();
+    render();
   }
 
   function setFilter(f) {
@@ -749,83 +808,30 @@
     const description = document.getElementById("description").value.trim();
     const impact = document.getElementById("impact").value.trim();
     const priority = document.getElementById("priority").value;
-    const reminder = document.getElementById("reminder").value;
-    const daily = document.getElementById("daily").checked;
+    const targetDate = document.getElementById("targetDate").value;
     if (!title) { alert(t("alertFail")); return; }
 
-    problems.unshift({ id: nextId++, title, description, impact, priority, reminder, daily, resolved: false });
+    problems.unshift({ id: nextId++, title, description, impact, priority, targetDate, resolved: false });
     save();
-    ["problemTitle", "description", "impact", "reminder"].forEach(id => document.getElementById(id).value = "");
-    document.getElementById("daily").checked = false;
+    ["problemTitle", "description", "impact", "targetDate"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("priority").value = "Medium";
     render();
   }
 
   function deleteProblem(id) { problems = problems.filter(p => p.id !== id); save(); render(); }
   function resolveProblem(id) { problems = problems.map(p => p.id === id ? { ...p, resolved: true } : p); save(); render(); }
 
-  function resetDemo() {
-    problems = SAMPLE.map(p => ({ ...p }));
-    nextId = Math.max(...problems.map(p => p.id)) + 1;
-    save(); render();
+  // Picks suggestions in the language the problem is written in (Hindi or English).
+  function getSuggestions(p) {
+    const raw = [p.title, p.description, p.impact].join(" ");
+    const key = /[ऀ-ॿ]/.test(raw) ? "hi" : "en";
+    const text = raw.toLowerCase();
+    const rule = SUGGESTION_RULES.find(r => r.re.test(text));
+    return rule ? rule[key] : DEFAULT_SUGGESTIONS[key];
   }
 
-  // ----- Daily alert -----
-  function dailyList() {
-    const today = todayStr();
-    return problems.filter(p => !p.resolved && (p.daily || p.reminder === today));
-  }
+  function showPremium() { alert(t("premMsg")); }
 
-  function showBanner(list) {
-    const banner = document.getElementById("dailyBanner");
-    const body = document.getElementById("bannerBody");
-    body.innerHTML = "";
-    if (!list.length) {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = t("dailyNone");
-      body.appendChild(p);
-    } else {
-      const ul = document.createElement("ul");
-      list.forEach(p => {
-        const li = document.createElement("li");
-        li.textContent = `${p.title}${p.impact ? " — " + p.impact : ""}`;
-        ul.appendChild(li);
-      });
-      body.appendChild(ul);
-    }
-    banner.hidden = false;
-  }
-
-  function hideBanner() { document.getElementById("dailyBanner").hidden = true; }
-
-  function checkDaily(force) {
-    const list = dailyList();
-    if (!force) {
-      if (!settings.dailyOn) return;
-      if (settings.lastShown === todayStr()) return;
-      if (nowHM() < settings.dailyTime) return;
-      settings.lastShown = todayStr();
-      saveSettings();
-    }
-    showBanner(list);
-    if ("Notification" in window && Notification.permission === "granted" && list.length) {
-      new Notification("Steplet", { body: t("dailyNotifBody")(list.length) });
-    }
-  }
-
-  function loadSettingsUI() {
-    document.getElementById("dailyOn").checked = !!settings.dailyOn;
-    document.getElementById("dailyTime").value = settings.dailyTime;
-  }
-
-  document.getElementById("dailyOn").addEventListener("change", e => {
-    settings.dailyOn = e.target.checked; saveSettings();
-  });
-  document.getElementById("dailyTime").addEventListener("change", e => {
-    settings.dailyTime = e.target.value || "09:00"; settings.lastShown = ""; saveSettings();
-  });
-
-  // ----- Render -----
   function render() {
     document.getElementById("total").textContent = problems.length;
     document.getElementById("high").textContent = problems.filter(p => p.priority === "High" && !p.resolved).length;
@@ -841,7 +847,8 @@
     if (!shown.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.innerHTML = `<div class="icon">🌱</div>${t("empty")}`;
+      empty.innerHTML = `<div class="icon">🌱</div>`;
+      empty.appendChild(document.createTextNode(t("empty")));
       list.appendChild(empty);
     }
 
@@ -881,7 +888,6 @@
       actions.appendChild(remove);
 
       row.append(info, actions);
-
       item.appendChild(row);
 
       if (p.impact) {
@@ -891,10 +897,21 @@
         item.appendChild(impact);
       }
 
-      const suggestion = document.createElement("div");
-      suggestion.className = "psugg";
-      suggestion.textContent = `💡 ${t("suggestion")}: ${t("sugg")[p.priority]}`;
-      item.appendChild(suggestion);
+      if (!p.resolved) {
+        const box = document.createElement("div");
+        box.className = "psugg";
+        const head = document.createElement("div");
+        head.className = "sugg-title";
+        head.textContent = "💡 " + t("sugTitle");
+        const ul = document.createElement("ul");
+        getSuggestions(p).forEach(s => {
+          const li = document.createElement("li");
+          li.textContent = s;
+          ul.appendChild(li);
+        });
+        box.append(head, ul);
+        item.appendChild(box);
+      }
 
       const meta = document.createElement("div");
       meta.className = "pmeta";
@@ -902,17 +919,11 @@
       pr.className = `pill ${p.priority}`;
       pr.textContent = t("priorityNames")[p.priority];
       meta.appendChild(pr);
-      if (p.reminder) {
+      if (p.targetDate) {
         const d = document.createElement("span");
         d.className = "pill date";
-        d.textContent = `📅 ${t("reminder")}: ${p.reminder}`;
+        d.textContent = `📅 ${t("dateShow")}: ${p.targetDate}`;
         meta.appendChild(d);
-      }
-      if (p.daily) {
-        const dl = document.createElement("span");
-        dl.className = "pill daily";
-        dl.textContent = `🔁 ${t("dailyBadge")}`;
-        meta.appendChild(dl);
       }
       if (p.resolved) {
         const s = document.createElement("span");
@@ -923,36 +934,14 @@
       item.appendChild(meta);
       list.appendChild(item);
     });
-
-    renderInsight();
-  }
-
-  function renderInsight() {
-    const open = problems.filter(p => !p.resolved);
-    const resolvedCount = problems.length - open.length;
-    let msg = t("insightNone");
-    if (open.filter(p => p.priority !== "Low").length >= 2) msg = t("insightMany");
-    else if (resolvedCount > 0) msg = t("insightDone");
-    document.getElementById("insight").textContent = msg;
-  }
-
-  async function enableNotifications() {
-    if (!("Notification" in window)) { alert(t("notUnsupported")); return; }
-    const permission = await Notification.requestPermission();
-    if (permission === "granted") {
-      new Notification("Steplet", { body: t("notEnabled") });
-    } else {
-      alert(t("notDenied"));
-    }
   }
 
   // Start up
-  const savedLang = localStorage.getItem("stepletLang");
-  if (savedLang && translations[savedLang]) document.getElementById("language").value = savedLang;
-  loadSettingsUI();
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && translations[saved]) document.getElementById("language").value = saved;
+  } catch (e) {}
   changeLanguage();
-  checkDaily(false);
-  setInterval(() => checkDaily(false), 30000);
 </script>
 </body>
 </html>
