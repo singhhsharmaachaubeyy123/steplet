@@ -335,113 +335,69 @@
   const LANG_KEY = "stepletLang";
   const RTL_LANGS = ["ur", "ar"];
 
-  // Suggestion rules. The first rule whose keywords match the problem text is used.
+  // Each rule gives ONE specific suggestion. The first matching rule is used.
   const SUGGESTION_RULES = [
-    {
-      re: /stress|anxious|anxiety|worry|worried|overthink|panic|lonely|तनाव|चिंता|घबराहट|परेशान|अकेला/i,
-      en: [
-        "Try slow breathing: breathe in for 4 seconds and out for 6, and repeat 5 times.",
-        "Write down what you can control today and what you cannot, and focus only on the first list.",
-        "Talk to one person you trust about this within the next few days."
-      ],
-      hi: [
-        "धीरे साँस लें: 4 सेकंड अंदर, 6 सेकंड बाहर, ऐसे 5 बार दोहराएँ।",
-        "लिखें कि आज आपके हाथ में क्या है और क्या नहीं, और सिर्फ़ पहली सूची पर ध्यान दें।",
-        "अगले कुछ दिनों में किसी भरोसेमंद व्यक्ति से इस बारे में बात करें।"
-      ]
-    },
-    {
-      re: /sleep|night|insomnia|late|नींद|रात|देर/i,
-      en: [
-        "Keep the same bedtime and wake-up time, even on weekends.",
-        "Dim the screen or turn on night mode for an hour before bed.",
-        "Avoid tea or coffee after early afternoon."
-      ],
-      hi: [
-        "वीकेंड पर भी सोने और उठने का समय एक जैसा रखें।",
-        "सोने से एक घंटा पहले स्क्रीन की रोशनी कम करें या नाइट मोड चालू करें।",
-        "दोपहर के बाद चाय या कॉफ़ी से बचें।"
-      ]
-    },
-    {
-      re: /bill|money|pay|payment|expense|loan|debt|rent|बिल|पैसे|पैसा|खर्च|उधार|किराया|कर्ज/i,
-      en: [
-        "Make one list of all bills with due dates, and set a reminder 3 days before each one.",
-        "Turn on auto-pay for bills where your bank allows it.",
-        "Write down every expense for one week to see where the money actually goes."
-      ],
-      hi: [
-        "सभी बिलों की एक सूची बनाएँ और हर बिल की तारीख से 3 दिन पहले रिमाइंडर लगाएँ।",
-        "जहाँ बैंक सुविधा दे, वहाँ बिल का ऑटो-पे चालू करें।",
-        "एक हफ़्ते का हर खर्च लिखें, पता चलेगा पैसा कहाँ जा रहा है।"
-      ]
-    },
-    {
-      re: /phone|mobile|scroll|social|instagram|youtube|reel|notification|screen time|फ़ोन|फोन|मोबाइल|स्क्रॉल|सोशल|नोटिफ|रील/i,
-      en: [
-        "Set a daily time limit for the apps you use too much, in Screen Time or Digital Wellbeing.",
-        "Keep your phone out of the bedroom at night, or charge it across the room.",
-        "Turn off notifications except calls and messages from real people."
-      ],
-      hi: [
-        "स्क्रीन टाइम या डिजिटल वेलबीइंग में ज़्यादा इस्तेमाल होने वाले ऐप पर रोज़ की लिमिट लगाएँ।",
-        "रात को फ़ोन बेडरूम से बाहर रखें, या उसे दूर चार्ज करें।",
-        "सिर्फ़ कॉल और ज़रूरी संदेशों के नोटिफ़िकेशन चालू रखें, बाकी बंद करें।"
-      ]
-    },
-    {
-      re: /tired|fatigue|headache|weak|pain|water|drink|थक|सिरदर्द|कमज़ोरी|कमजोरी|दर्द|पानी/i,
-      en: [
-        "Keep a water bottle on your desk and finish one refill before lunch.",
-        "Stand up and take a 5-minute walk or stretch every 1 to 2 hours.",
-        "If the tiredness or pain lasts more than a week, see a doctor."
-      ],
-      hi: [
-        "पानी की बोतल मेज़ पर रखें और दोपहर तक एक बार भरकर खत्म करें।",
-        "हर 1-2 घंटे में 5 मिनट चलें या स्ट्रेच करें।",
-        "थकान या दर्द एक हफ़्ते से ज़्यादा रहे, तो डॉक्टर से मिलें।"
-      ]
-    },
-    {
-      re: /forget|forgot|remember|miss|भूल|याद/i,
-      en: [
-        "Set a repeating reminder on your phone at a fixed time every day.",
-        "Write each task in one trusted place, like a notes app or a diary, instead of keeping it in your head.",
-        "Before sleeping, write down the 2 or 3 most important things for tomorrow."
-      ],
-      hi: [
-        "फ़ोन में एक तय समय पर रोज़ का रिमाइंडर लगाएँ।",
-        "काम को एक भरोसेमंद जगह (नोट्स ऐप या डायरी) में लिखें, सिर्फ़ दिमाग़ में न रखें।",
-        "सोने से पहले अगले दिन के 2-3 सबसे ज़रूरी काम लिख लें।"
-      ]
-    },
-    {
-      re: /work|task|study|exam|focus|procrastinat|deadline|homework|काम|पढ़ाई|पढाई|परीक्षा|ध्यान|टास्क/i,
-      en: [
-        "Break the task into a first step that takes under 10 minutes, and start with that step.",
-        "Work in 25-minute blocks with a 5-minute break in between.",
-        "Each night, write the top 3 tasks for tomorrow before you stop."
-      ],
-      hi: [
-        "काम का पहला छोटा कदम लिखें जो 10 मिनट में हो जाए, और वहीं से शुरू करें।",
-        "25 मिनट काम करें, फिर 5 मिनट का ब्रेक लें।",
-        "रोज़ रात को कल के 3 मुख्य काम लिखकर रखें।"
-      ]
-    }
+    { re: /stress|anxi|worry|worried|overthink|panic|tension|तनाव|चिंता|घबरा/i,
+      en: "Write the worry on paper, then breathe in for 4 seconds and out for 6, five times.",
+      hi: "जो चिंता है उसे कागज़ पर लिखें, फिर 4 सेकंड अंदर और 6 सेकंड बाहर, पाँच बार साँस लें।" },
+    { re: /eye|eyes|vision|आँख|आंख|नज़र|नजर/i,
+      en: "Every 20 minutes of screen time, look at something 20 feet away for 20 seconds.",
+      hi: "स्क्रीन पर हर 20 मिनट बाद 20 सेकंड तक 20 फ़ीट दूर किसी चीज़ को देखें।" },
+    { re: /sleep|insomnia|late night|can't sleep|neend|नींद|देर रात|रात को देर|सो नहीं/i,
+      en: "Set one fixed bedtime for this week and put your phone away 45 minutes before it.",
+      hi: "इस हफ़्ते सोने का एक समय तय करें, और उससे 45 मिनट पहले फ़ोन दूर रख दें।" },
+    { re: /phone|mobile|scroll|reel|youtube|instagram|social media|game|फ़ोन|फोन|मोबाइल|स्क्रॉल|रील|यूट्यूब/i,
+      en: "Charge your phone outside the bedroom tonight, and avoid it for the first 30 minutes after waking up.",
+      hi: "आज रात फ़ोन बेडरूम के बाहर चार्ज करें, और सुबह उठकर पहले 30 मिनट फ़ोन न देखें।" },
+    { re: /message|whatsapp|email|inbox|notification|संदेश|मैसेज|व्हाट्सऐप|व्हाट्सएप|ईमेल|नोटिफ़िकेशन|नोटिफिकेशन/i,
+      en: "Check messages only at 3 fixed times each day, and turn off banner notifications.",
+      hi: "दिन में सिर्फ़ 3 तय समय पर संदेश देखें, और बैनर नोटिफ़िकेशन बंद करें।" },
+    { re: /bill|money|pay|payment|expense|loan|debt|rent|emi|बिल|पैसे|पैसा|खर्च|उधार|किराया|कर्ज|भुगतान/i,
+      en: "Set a reminder 3 days before the due date for this bill, and turn on auto-pay if your bank allows it.",
+      hi: "इस बिल की तारीख से 3 दिन पहले रिमाइंडर लगाएँ, और बैंक में ऑटो-पे चालू करें।" },
+    { re: /shop|buy|buying|impulse|online order|खरीद|शॉपिंग|ऑर्डर/i,
+      en: "Before buying anything that is not a need, wait 48 hours and write it on a list.",
+      hi: "जो चीज़ ज़रूरी न हो, उसे खरीदने से पहले 48 घंटे रुकें और लिस्ट में लिख लें।" },
+    { re: /\beat\b|\beating\b|food|snack|junk|hungry|खाना|जंक|भूख|मीठा|तला/i,
+      en: "Keep one healthy snack at your desk, and do not order food just because you feel bored.",
+      hi: "मेज़ पर एक हेल्दी स्नैक रखें, और बोर होने पर सिर्फ़ भूख के लिए बाहर से खाना न मंगवाएँ।" },
+    { re: /exercise|gym|workout|\bwalk\b|lazy|weight|kasrat|कसरत|वर्कआउट|आलस|वज़न|वजन|मोटा|सुस्त/i,
+      en: "Do 10 squats or a 10-minute walk right after waking up, every day this week.",
+      hi: "इस हफ़्ते रोज़ सुबह उठते ही 10 स्क्वैट या 10 मिनट की सैर करें।" },
+    { re: /smok|cigarette|alcohol|sigarette|सिगरेट|शराब|नशा|गुटखा/i,
+      en: "Tell one person you trust about this habit, and ask them to check in with you this week.",
+      hi: "इस आदत के बारे में किसी भरोसेमंद व्यक्ति को बताएँ और इस हफ़्ते उनसे नियमित पूछने को कहें।" },
+    { re: /lonely|alone|akela|अकेला|अकेलापन/i,
+      en: "Send one message today to a friend you have not talked to in a while.",
+      hi: "आज किसी ऐसे दोस्त को एक संदेश भेजें जिससे काफ़ी समय से बात नहीं हुई।" },
+    { re: /\bsad\b|depress|\bcry\b|udaas|उदास|रोना|दुखी/i,
+      en: "Go outside for 10 minutes in daylight today, even if you do not feel like it.",
+      hi: "आज मन न हो फिर भी 10 मिनट धूप में बाहर घूमें।" },
+    { re: /angry|anger|gussa|गुस्सा|चिढ़/i,
+      en: "When you feel angry, wait 10 minutes and write what you want to say before you reply.",
+      hi: "गुस्सा आए तो जवाब देने से पहले 10 मिनट रुकें और जो कहना है लिख लें।" },
+    { re: /argu|fight|fought|shout|family|parents|mom|dad|friend|brother|sister|jhagda|झगड़|घर वाले|परिवार|माँ|मां|पापा|दोस्त|भाई|बहन|पति|पत्नी/i,
+      en: "Talk when both of you are calm, not in the middle of an argument, and say one thing you feel.",
+      hi: "जब दोनों शांत हों तब बात करें, बहस के बीच में नहीं, और सिर्फ़ एक बात कहें जो आप महसूस करते हैं।" },
+    { re: /water|thirst|पानी|प्यास/i,
+      en: "Fill a 1-litre bottle every morning and try to finish it by evening.",
+      hi: "रोज़ सुबह 1 लीटर की बोतल भरें और शाम तक खत्म करने की कोशिश करें।" },
+    { re: /tired|fatigue|headache|weak|dizzy|थक|सिरदर्द|सिर दर्द|कमज़ोरी|कमजोरी|चक्कर/i,
+      en: "Drink a glass of water first, and if the tiredness lasts more than a week, see a doctor.",
+      hi: "पहले एक गिलास पानी पीएँ, और अगर थकान एक हफ़्ते से ज़्यादा रहे तो डॉक्टर से मिलें।" },
+    { re: /exam|study|studies|homework|padhai|पढ़ाई|पढाई|परीक्षा|होमवर्क/i,
+      en: "Study your hardest subject first for 25 minutes, with your phone in another room.",
+      hi: "सबसे मुश्किल विषय पहले 25 मिनट पढ़ें, फ़ोन दूसरे कमरे में रखें।" },
+    { re: /work|task|procrastinat|postpone|delay|focus|deadline|kaam|काम|टालना|टाल|ध्यान|शुरू नहीं/i,
+      en: "Start with a 10-minute timer on just the first step of the task. You can stop when it ends.",
+      hi: "काम के सिर्फ़ पहले कदम पर 10 मिनट का टाइमर लगाएँ, टाइमर खत्म होने पर चाहें तो रुक जाएँ।" },
+    { re: /forget|forgot|remember|missed|भूल|याद/i,
+      en: "Set a repeating reminder for this on your phone, at the same time every day, starting tomorrow.",
+      hi: "इसके लिए फ़ोन में कल से रोज़ एक ही समय का रिमाइंडर लगाएँ।" },
+    { re: /late|busy|overwhelm|no time|too much|time|समय|व्यस्त|देर से|बहुत काम/i,
+      en: "Write only 3 must-do items for today, and ignore the rest until those 3 are done.",
+      hi: "आज के लिए सिर्फ़ 3 ज़रूरी काम लिखें, और जब तक वो खत्म न हों, बाकी को छोड़ दें।" }
   ];
-
-  const DEFAULT_SUGGESTIONS = {
-    en: [
-      "Write the problem in one line: when it happens, where, and what you usually do next.",
-      "Track it for 3 days, so you can see the pattern before you change anything.",
-      "Pick one small change to try this week, and check the result after 7 days."
-    ],
-    hi: [
-      "समस्या को एक लाइन में लिखें: कब होती है, कहाँ होती है और उसके बाद आप आमतौर पर क्या करते हैं।",
-      "3 दिन तक इसका ट्रैक रखें, ताकि बदलाव से पहले पैटर्न दिख जाए।",
-      "इस हफ़्ते एक छोटा बदलाव चुनें, और 7 दिन बाद उसका असर देखें।"
-    ]
-  };
 
   const translations = {
     en: {
@@ -469,7 +425,8 @@
       noDesc: "No description",
       alertFail: "Please enter your problem first.",
       micNoSupport: "Voice input is not supported in this browser. Please use Chrome or Edge.",
-      micDenied: "Microphone permission was denied. Please allow it in browser settings."
+      micDenied: "Microphone permission was denied. Please allow it in browser settings.",
+      sugHint: "No specific suggestion yet. Describe when it happens and what happens before and after, and the suggestion will get more specific."
     },
     hi: {
       tagline: "आपकी समस्याएँ। AI। समाधान की शुरुआत।",
@@ -496,7 +453,8 @@
       noDesc: "कोई विवरण नहीं",
       alertFail: "पहले अपनी समस्या लिखें।",
       micNoSupport: "इस ब्राउज़र में आवाज़ से लिखना समर्थित नहीं है। कृपया Chrome या Edge इस्तेमाल करें।",
-      micDenied: "माइक्रोफ़ोन की अनुमति नहीं दी गई। कृपया ब्राउज़र सेटिंग में अनुमति दें।"
+      micDenied: "माइक्रोफ़ोन की अनुमति नहीं दी गई। कृपया ब्राउज़र सेटिंग में अनुमति दें।",
+      sugHint: "इस समस्या पर अभी कोई पक्का सुझाव नहीं मिला। लिखें कि यह कब होती है और इससे पहले और बाद में क्या होता है।"
     },
     bn: {
       tagline: "আপনার সমস্যা। AI। প্রতিরোধ।",
@@ -867,7 +825,7 @@
     const key = /[ऀ-ॿ]/.test(raw) ? "hi" : "en";
     const text = raw.toLowerCase();
     const rule = SUGGESTION_RULES.find(r => r.re.test(text));
-    return rule ? rule[key] : DEFAULT_SUGGESTIONS[key];
+    return rule ? [rule[key]] : [];
   }
 
   function showPremium() { alert(t("premMsg")); }
@@ -944,7 +902,8 @@
         head.className = "sugg-title";
         head.textContent = "💡 " + t("sugTitle");
         const ul = document.createElement("ul");
-        getSuggestions(p).forEach(s => {
+        const sugs = getSuggestions(p);
+        (sugs.length ? sugs : [t("sugHint")]).forEach(s => {
           const li = document.createElement("li");
           li.textContent = s;
           ul.appendChild(li);
