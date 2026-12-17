@@ -42,6 +42,24 @@
   .name-form button { padding: 9px 14px; font-size: 14px; }
   .greet button.link { background: none; color: var(--muted); box-shadow: none; padding: 0 4px; font-size: 13px; font-weight: 600; text-decoration: underline; }
   .greet button.link:hover { transform: none; box-shadow: none; color: var(--text); }
+  .mark-row { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  .side { line-height: 1.1; display: inline-block; font-weight: 800; }
+  .side[hidden] { display: none; }
+  .side-left {
+    font-family: Georgia, "Times New Roman", serif; font-style: italic;
+    font-size: 28px; color: #c4b5fd; animation: sideInL .8s ease 1s both;
+  }
+  .side-right {
+    font-size: 30px; letter-spacing: 1px; text-align: left;
+    background: linear-gradient(90deg, #e9d5ff, #a78bfa 60%, #c4b5fd);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sideInR .8s ease 1s both;
+  }
+  @keyframes sideInL { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+  @keyframes sideInR { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  .name-row { display: flex; justify-content: center; }
+  .name-row:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .side { animation: none; opacity: 1; } }
   .lang {
     background: var(--surface-solid); color: var(--text);
     border: 1px solid var(--border); border-radius: 12px;
@@ -233,7 +251,6 @@
 <div class="container">
 
   <header class="top">
-    <div id="greetArea" class="greet"></div>
     <select id="language" class="lang" onchange="changeLanguage()" aria-label="Language">
       <option value="en">English</option>
       <option value="hi">Hindi</option>
@@ -254,6 +271,8 @@
   </header>
 
   <div class="hero">
+    <div class="mark-row">
+      <span id="sideLeft" class="side side-left" hidden></span>
     <svg class="logo-s" viewBox="0 0 120 120" aria-hidden="true">
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
@@ -265,6 +284,9 @@
       <path d="M86 30 C86 14 34 14 34 38 C34 60 86 58 86 82 C86 106 34 106 34 90" fill="none" stroke="url(#sg)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="100" cy="100" r="8" fill="#e9d5ff"/>
     </svg>
+      <span id="sideRight" class="side side-right" hidden></span>
+    </div>
+    <div id="nameRow" class="name-row"></div>
     <div class="brand-name">Steplet</div>
     <p class="tagline" id="tagline"></p>
   </div>
@@ -431,7 +453,7 @@
       priorityNames: { Low: "Low", Medium: "Medium", High: "High" },
       noDesc: "No description",
       alertFail: "Please enter your problem first.",
-      hello: "Hello, {name}",
+      helloWord: "Hello",
       namePh: "Your name",
       saveName: "Save",
       changeName: "Change name",
@@ -463,7 +485,7 @@
       priorityNames: { Low: "कम", Medium: "मध्यम", High: "उच्च" },
       noDesc: "कोई विवरण नहीं",
       alertFail: "पहले अपनी समस्या लिखें।",
-      hello: "नमस्ते, {name}",
+      helloWord: "नमस्ते",
       namePh: "अपना नाम लिखें",
       saveName: "सेव करें",
       changeName: "नाम बदलें",
@@ -960,19 +982,28 @@
     try { localStorage.setItem(NAME_KEY, n); } catch (e) {}
   }
   function renderGreeting() {
-    const area = document.getElementById("greetArea");
+    const left = document.getElementById("sideLeft");
+    const right = document.getElementById("sideRight");
+    const row = document.getElementById("nameRow");
     const name = getName();
-    area.innerHTML = "";
+    row.innerHTML = "";
+
     if (name) {
-      const g = document.createElement("span");
-      g.textContent = t("hello").replace("{name}", name);
+      left.textContent = t("helloWord");
+      right.textContent = name;
+      left.hidden = false;
+      right.hidden = false;
       const change = document.createElement("button");
       change.className = "link";
       change.type = "button";
       change.textContent = t("changeName");
       change.onclick = () => { setName(""); renderGreeting(); };
-      area.append(g, change);
+      row.appendChild(change);
     } else {
+      left.textContent = "";
+      right.textContent = "";
+      left.hidden = true;
+      right.hidden = true;
       const form = document.createElement("div");
       form.className = "name-form";
       const input = document.createElement("input");
@@ -990,7 +1021,7 @@
       btn.onclick = save;
       input.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
       form.append(input, btn);
-      area.appendChild(form);
+      row.appendChild(form);
     }
   }
 
