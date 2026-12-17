@@ -35,7 +35,13 @@
   .container { max-width: 880px; margin: 0 auto; }
 
   /* Top bar + hero */
-  .top { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; min-height: 44px; }
+  .greet { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 700; color: #ddd6fe; font-size: 15px; }
+  .name-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .name-form input { width: 200px; margin: 0; padding: 9px 12px; }
+  .name-form button { padding: 9px 14px; font-size: 14px; }
+  .greet button.link { background: none; color: var(--muted); box-shadow: none; padding: 0 4px; font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .greet button.link:hover { transform: none; box-shadow: none; color: var(--text); }
   .lang {
     background: var(--surface-solid); color: var(--text);
     border: 1px solid var(--border); border-radius: 12px;
@@ -227,6 +233,7 @@
 <div class="container">
 
   <header class="top">
+    <div id="greetArea" class="greet"></div>
     <select id="language" class="lang" onchange="changeLanguage()" aria-label="Language">
       <option value="en">English</option>
       <option value="hi">Hindi</option>
@@ -424,6 +431,10 @@
       priorityNames: { Low: "Low", Medium: "Medium", High: "High" },
       noDesc: "No description",
       alertFail: "Please enter your problem first.",
+      hello: "Hello, {name}",
+      namePh: "Your name",
+      saveName: "Save",
+      changeName: "Change name",
       micNoSupport: "Voice input is not supported in this browser. Please use Chrome or Edge.",
       micDenied: "Microphone permission was denied. Please allow it in browser settings.",
       sugHint: "No specific suggestion yet. Describe when it happens and what happens before and after, and the suggestion will get more specific."
@@ -452,6 +463,10 @@
       priorityNames: { Low: "कम", Medium: "मध्यम", High: "उच्च" },
       noDesc: "कोई विवरण नहीं",
       alertFail: "पहले अपनी समस्या लिखें।",
+      hello: "नमस्ते, {name}",
+      namePh: "अपना नाम लिखें",
+      saveName: "सेव करें",
+      changeName: "नाम बदलें",
       micNoSupport: "इस ब्राउज़र में आवाज़ से लिखना समर्थित नहीं है। कृपया Chrome या Edge इस्तेमाल करें।",
       micDenied: "माइक्रोफ़ोन की अनुमति नहीं दी गई। कृपया ब्राउज़र सेटिंग में अनुमति दें।",
       sugHint: "इस समस्या पर अभी कोई पक्का सुझाव नहीं मिला। लिखें कि यह कब होती है और इससे पहले और बाद में क्या होता है।"
@@ -792,6 +807,7 @@
     document.documentElement.lang = L;
     document.documentElement.dir = RTL_LANGS.includes(L) ? "rtl" : "ltr";
     applyStaticText();
+    renderGreeting();
     render();
   }
 
@@ -933,6 +949,49 @@
       item.appendChild(meta);
       list.appendChild(item);
     });
+  }
+
+  // ----- Greeting (name is typed once and kept in this browser) -----
+  const NAME_KEY = "stepletName";
+  function getName() {
+    try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; }
+  }
+  function setName(n) {
+    try { localStorage.setItem(NAME_KEY, n); } catch (e) {}
+  }
+  function renderGreeting() {
+    const area = document.getElementById("greetArea");
+    const name = getName();
+    area.innerHTML = "";
+    if (name) {
+      const g = document.createElement("span");
+      g.textContent = t("hello").replace("{name}", name);
+      const change = document.createElement("button");
+      change.className = "link";
+      change.type = "button";
+      change.textContent = t("changeName");
+      change.onclick = () => { setName(""); renderGreeting(); };
+      area.append(g, change);
+    } else {
+      const form = document.createElement("div");
+      form.className = "name-form";
+      const input = document.createElement("input");
+      input.placeholder = t("namePh");
+      input.maxLength = 40;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t("saveName");
+      const save = () => {
+        const v = input.value.trim();
+        if (!v) return;
+        setName(v);
+        renderGreeting();
+      };
+      btn.onclick = save;
+      input.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+      form.append(input, btn);
+      area.appendChild(form);
+    }
   }
 
   // ----- Voice input (browser speech recognition) -----
