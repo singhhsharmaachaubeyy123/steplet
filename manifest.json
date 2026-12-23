@@ -1,0 +1,15 @@
+{
+  "name": "Steplet - बड़ी समस्या को छोटे कदमों में बाँटें",
+  "short_name": "Steplet",
+  "description": "Break big problems into small steps, with a suggestion for each.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0820",
+  "theme_color": "#7c4dff",
+  "lang": "hi",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

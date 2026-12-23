@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Steplet</title>
+<meta name="description" content="Apni समस्याओं को छोटे-छोटे कदमों में बाँटें, हर समस्या पर सुझाव के साथ. Break big problems into small steps, with a suggestion for each.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Steplet">
+<meta property="og:title" content="Steplet – बड़ी समस्या को छोटे कदमों में बाँटें">
+<meta property="og:description" content="हर समस्या के साथ सुझाव पाएँ, और एक-एक कदम करके उसे हल करें। Free · हिंदी और English">
+<meta property="og:url" content="https://singhhsharmaachaubeyy123.github.io/steplet/">
+<meta property="og:image" content="https://singhhsharmaachaubeyy123.github.io/steplet/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Steplet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7c4dff">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="twitter:image" content="https://singhhsharmaachaubeyy123.github.io/steplet/og.png">
 <meta name="claude:search" content="Steplet is a problem tracker for logging everyday problems with their possible impact and priority, plus practical step-by-step suggestions. Available in many languages.">
 <style>
   :root {
@@ -245,6 +261,8 @@
     .actions { margin-left: 0; width: 100%; }
     .actions button { flex: 1; }
   }
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1d1340;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .25s,transform .25s;z-index:99;max-width:90vw;text-align:center;font-size:14px;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -920,7 +938,7 @@
     const impact = document.getElementById("impact").value.trim();
     const priority = document.getElementById("priority").value;
     const targetDate = document.getElementById("targetDate").value;
-    if (!title) { alert(t("alertFail")); return; }
+    if (!title) { notify(t("alertFail")); return; }
 
     problems.unshift({ id: nextId++, title, description, impact, priority, targetDate, resolved: false });
     save();
@@ -933,15 +951,59 @@
   function resolveProblem(id) { problems = problems.map(p => p.id === id ? { ...p, resolved: true } : p); save(); render(); }
 
   // Picks suggestions in the language the problem is written in (Hindi or English).
+  // AI suggestions: set AI_SUGGEST_URL to your deployed Worker URL. Empty = off.
+  const AI_SUGGEST_URL = "";
+  let aiCache = {};
+  try { aiCache = JSON.parse(localStorage.getItem("stepletAiSug") || "{}"); } catch (e) { aiCache = {}; }
+  const aiPending = {};
+  const aiFailed = {};
+
+  function problemText(p) { return [p.title, p.description, p.impact].join(" "); }
+
   function getSuggestions(p) {
-    const raw = [p.title, p.description, p.impact].join(" ");
+    const raw = problemText(p);
     const key = /[ऀ-ॿ]/.test(raw) ? "hi" : "en";
     const text = raw.toLowerCase();
     const rule = SUGGESTION_RULES.find(r => r.re.test(text));
-    return rule ? [rule[key]] : [];
+    if (rule) return [rule[key]];
+    if (aiCache[p.id]) return [aiCache[p.id]];
+    return [];
   }
 
-  function showPremium() { alert(t("premMsg")); }
+  async function fetchAiSuggestion(p) {
+    if (!AI_SUGGEST_URL || aiPending[p.id] || aiFailed[p.id] || aiCache[p.id]) return;
+    aiPending[p.id] = true;
+    try {
+      const raw = problemText(p);
+      const lang = /[ऀ-ॿ]/.test(raw) ? "hi" : "en";
+      const res = await fetch(AI_SUGGEST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: raw, lang }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.suggestion) throw new Error("no suggestion");
+      aiCache[p.id] = data.suggestion;
+      try { localStorage.setItem("stepletAiSug", JSON.stringify(aiCache)); } catch (e) {}
+    } catch (e) {
+      aiFailed[p.id] = true;
+    } finally {
+      delete aiPending[p.id];
+      render();
+    }
+  }
+
+  // Shows a short message at the bottom. Used instead of alert(), which some viewers block.
+  function notify(msg) {
+    let el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(() => el.classList.remove("show"), 3500);
+  }
+
+  function showPremium() { notify(t("premMsg")); }
 
   function render() {
     document.getElementById("total").textContent = problems.length;
@@ -1016,6 +1078,7 @@
         head.textContent = "💡 " + t("sugTitle");
         const ul = document.createElement("ul");
         const sugs = getSuggestions(p);
+        if (!sugs.length) fetchAiSuggestion(p);
         (sugs.length ? sugs : [t("sugHint")]).forEach(s => {
           const li = document.createElement("li");
           li.textContent = s;
@@ -1110,7 +1173,7 @@
   let activeRec = null;
 
   function startDictation(targetId, btn) {
-    if (!SpeechRec) { alert(t("micNoSupport")); return; }
+    if (!SpeechRec) { notify(t("micNoSupport")); return; }
     if (activeRec) { activeRec.stop(); return; }
 
     const field = document.getElementById(targetId);
@@ -1125,7 +1188,7 @@
       const said = Array.from(e.results).map(r => r[0].transcript).join(" ").trim();
       if (said) field.value = field.value.trim() ? field.value.trim() + " " + said : said;
     };
-    rec.onerror = e => { if (e.error === "not-allowed") alert(t("micDenied")); };
+    rec.onerror = e => { if (e.error === "not-allowed") notify(t("micDenied")); };
     rec.onend = () => {
       btn.classList.remove("listening");
       btn.textContent = "🎤";
